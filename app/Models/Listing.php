@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -13,6 +14,14 @@ class Listing extends Model
 
     public const STATUS_ACTIVE = 'active';
     public const STATUS_INACTIVE = 'inactive';
+
+    public const SORT_NEWEST = 'newest';
+    public const SORT_LOWEST_PRICE = 'lowest_price';
+
+    public const SORT_OPTIONS = [
+        self::SORT_NEWEST => 'Newest First',
+        self::SORT_LOWEST_PRICE => 'Lowest Price First',
+    ];
 
     public const MAX_IMAGES = 6;
     public const MAX_IMAGE_SIZE_KB = 4096;
@@ -122,6 +131,83 @@ class Listing extends Model
             self::STATUS_ACTIVE => 'Active',
             self::STATUS_INACTIVE => 'Inactive',
             default => ucfirst(str_replace('_', ' ', (string) $this->status)),
+        };
+    }
+
+    /**
+     * Scope a query to only include active listings.
+     */
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->where($this->qualifyColumn('status'), self::STATUS_ACTIVE);
+    }
+
+    /**
+     * Scope a query to search title, description, and brand safely.
+     * Escapes LIKE wildcard characters and groups OR conditions inside a nested WHERE clause.
+     */
+    public function scopeSearch(Builder $query, ?string $keyword): Builder
+    {
+        if ($keyword === null) {
+            return $query;
+        }
+
+        $term = trim($keyword);
+
+        if ($term === '') {
+            return $query;
+        }
+
+        $escaped = addcslashes($term, '\\%_');
+        $pattern = '%'.$escaped.'%';
+
+        return $query->where(function (Builder $subQuery) use ($pattern): void {
+            $subQuery->whereRaw("title like ? escape '\\'", [$pattern])
+                ->orWhereRaw("description like ? escape '\\'", [$pattern])
+                ->orWhereRaw("brand like ? escape '\\'", [$pattern]);
+        });
+    }
+
+    /**
+     * Scope a query to apply catalog filters (category slug, brand, min/max price).
+     *
+     * @param  array<string, mixed>  $filters
+     */
+    public function scopeFilter(Builder $query, array $filters): Builder
+    {
+        $categorySlug = $filters['category'] ?? null;
+        if (is_string($categorySlug) && $categorySlug !== '') {
+            $query->whereHas('category', function (Builder $categoryQuery) use ($categorySlug): void {
+                $categoryQuery->where('slug', $categorySlug);
+            });
+        }
+
+        $brand = $filters['brand'] ?? null;
+        if (is_string($brand) && $brand !== '') {
+            $query->where('brand', $brand);
+        }
+
+        $minPrice = $filters['min_price'] ?? null;
+        if ($minPrice !== null && $minPrice !== '') {
+            $query->where('price', '>=', (float) $minPrice);
+        }
+
+        $maxPrice = $filters['max_price'] ?? null;
+        if ($maxPrice !== null && $maxPrice !== '') {
+            $query->where('price', '<=', (float) $maxPrice);
+        }
+
+        return $query;
+    }
+
+    /**
+     * Scope a query to apply allowlisted, deterministic sorting with an ID tie-breaker.
+     */
+    public function scopeApplySort(Builder $query, ?string $sort): Builder
+    {
+        return match ($sort) {
+            self::SORT_LOWEST_PRICE => $query->orderBy('price', 'asc')->orderByDesc('id'),
+            default => $query->orderByDesc('created_at')->orderByDesc('id'),
         };
     }
 }

@@ -66,17 +66,17 @@
                         @php
                             $coverImage = $listing->images->first();
                         @endphp
-                        <article class="flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition hover:shadow-md">
-                            <!-- Thumbnail -->
-                            <div class="relative aspect-[4/3] w-full bg-gray-100">
+                        <article class="flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition hover:shadow-md">
+                            <!-- Strict 4:3 thumbnail container so portrait photos never stretch cards -->
+                            <div class="relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-gray-100">
                                 @if ($coverImage)
                                     <img
                                         src="{{ asset('storage/'.$coverImage->image_path) }}"
                                         alt="{{ $listing->title }}"
-                                        class="h-full w-full object-cover"
+                                        class="absolute inset-0 h-full w-full object-cover"
                                     />
                                 @else
-                                    <div class="flex h-full w-full flex-col items-center justify-center text-gray-400">
+                                    <div class="absolute inset-0 flex flex-col items-center justify-center text-gray-400">
                                         <svg class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
                                         </svg>

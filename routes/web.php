@@ -1,13 +1,17 @@
 <?php
 
+use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\ListingController;
+use App\Http\Controllers\MarketplaceController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SellerListingController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', [MarketplaceController::class, 'index'])->name('home');
+Route::get('/catalog', [CatalogController::class, 'index'])->name('catalog.index');
+Route::get('/categories/{category:slug}', [CatalogController::class, 'category'])->name('categories.show');
+Route::get('/search', [SearchController::class, 'index'])->name('search.index');
 
 Route::get('/dashboard', function () {
     return view('dashboard');
