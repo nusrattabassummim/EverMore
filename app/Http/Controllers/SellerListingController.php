@@ -34,12 +34,14 @@ class SellerListingController extends Controller
         $totalCount = $request->user()->listings()->count();
         $activeCount = $request->user()->listings()->where('status', Listing::STATUS_ACTIVE)->count();
         $inactiveCount = $request->user()->listings()->where('status', Listing::STATUS_INACTIVE)->count();
+        $soldCount = $request->user()->listings()->whereIn('status', [Listing::STATUS_RESERVED, Listing::STATUS_SOLD])->count();
 
         return view('seller.listings.index', [
             'listings' => $listings,
             'totalCount' => $totalCount,
             'activeCount' => $activeCount,
             'inactiveCount' => $inactiveCount,
+            'soldCount' => $soldCount,
         ]);
     }
 
@@ -131,6 +133,10 @@ class SellerListingController extends Controller
 
         try {
             DB::transaction(function () use ($request, $listing, &$storedPaths): void {
+                // Lock the row and check again, in case the item was reserved a moment ago.
+                $listing = Listing::query()->lockForUpdate()->findOrFail($listing->id);
+                Gate::authorize('update', $listing);
+
                 $data = $request->safe()->except(['images']);
                 $listing->update($data);
 

@@ -30,10 +30,11 @@ class ListingPolicy
 
     /**
      * Determine whether the user can update the listing.
+     * Reserved and sold listings are locked so the agreed price and details cannot change.
      */
     public function update(User $user, Listing $listing): bool
     {
-        return $user->id === $listing->user_id;
+        return $user->id === $listing->user_id && $listing->isEditable();
     }
 
     /**
@@ -50,6 +51,6 @@ class ListingPolicy
      */
     public function deleteImage(User $user, Listing $listing): bool
     {
-        return $user->id === $listing->user_id;
+        return $user->id === $listing->user_id && $listing->isEditable();
     }
 }

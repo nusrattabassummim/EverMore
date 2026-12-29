@@ -10,12 +10,14 @@
             @auth
                 @if (auth()->id() === $listing->user_id)
                     <div class="flex items-center gap-3">
-                        <a
-                            href="{{ route('seller.listings.edit', $listing) }}"
-                            class="inline-flex items-center rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition"
-                        >
-                            Edit Listing
-                        </a>
+                        @can('update', $listing)
+                            <a
+                                href="{{ route('seller.listings.edit', $listing) }}"
+                                class="inline-flex items-center rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition"
+                            >
+                                Edit Listing
+                            </a>
+                        @endcan
                         <a href="{{ route('seller.listings.index') }}" class="text-xs font-medium text-gray-600 hover:text-emerald-700 transition">
                             My Listings
                         </a>
@@ -27,6 +29,8 @@
 
     <div class="py-8">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+            <x-flash-message />
+
             @if (! $listing->isActive())
                 <div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
                     This listing is currently <strong>{{ $listing->statusLabel() }}</strong> and is only visible to you as the owner.
@@ -98,16 +102,7 @@
                             {{ $listing->title }}
                         </h1>
 
-                        <div class="mt-4 flex items-center gap-3">
-                            <p class="text-3xl font-extrabold text-emerald-700">
-                                {{ $listing->formattedPrice() }}
-                            </p>
-                            @if ($listing->isFree())
-                                <span class="rounded-full bg-emerald-100 px-3 py-0.5 text-xs font-bold uppercase tracking-wide text-emerald-800">
-                                    Free
-                                </span>
-                            @endif
-                        </div>
+                        <x-listing-price :listing="$listing" size="large" class="mt-4" />
 
                         <div class="mt-6 border-t border-gray-100 pt-4 text-sm text-gray-600">
                             <div class="flex items-center justify-between">

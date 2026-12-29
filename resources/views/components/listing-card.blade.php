@@ -49,9 +49,7 @@
         </h3>
 
         <div class="mt-auto pt-3">
-            <p class="text-lg font-extrabold tracking-tight text-gray-900">
-                {{ $listing->formattedPrice() }}
-            </p>
+            <x-listing-price :listing="$listing" />
 
             <div class="mt-2.5 flex flex-wrap gap-1.5">
                 <span class="inline-flex items-center rounded-md bg-gray-100 px-2 py-0.5 text-[11px] font-medium text-gray-700">

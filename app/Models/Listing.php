@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Money;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -14,6 +15,8 @@ class Listing extends Model
 
     public const STATUS_ACTIVE = 'active';
     public const STATUS_INACTIVE = 'inactive';
+    public const STATUS_RESERVED = 'reserved';
+    public const STATUS_SOLD = 'sold';
 
     public const SORT_NEWEST = 'newest';
     public const SORT_LOWEST_PRICE = 'lowest_price';
@@ -97,6 +100,24 @@ class Listing extends Model
         return $this->status === self::STATUS_INACTIVE;
     }
 
+    public function isReserved(): bool
+    {
+        return $this->status === self::STATUS_RESERVED;
+    }
+
+    public function isSold(): bool
+    {
+        return $this->status === self::STATUS_SOLD;
+    }
+
+    /**
+     * The seller may only change a listing (including its price) while it is not reserved or sold.
+     */
+    public function isEditable(): bool
+    {
+        return ! $this->isReserved() && ! $this->isSold();
+    }
+
     public function canToggleStatus(): bool
     {
         return in_array($this->status, [self::STATUS_ACTIVE, self::STATUS_INACTIVE], true);
@@ -109,10 +130,15 @@ class Listing extends Model
 
     public function formattedPrice(): string
     {
-        $amount = (float) $this->price;
-        $decimals = fmod($amount, 1.0) !== 0.0 ? 2 : 0;
+        return Money::format($this->price);
+    }
 
-        return '৳ '.number_format($amount, $decimals);
+    /**
+     * Short text explaining what the displayed price means.
+     */
+    public function priceLabel(): string
+    {
+        return 'Asking price';
     }
 
     public function conditionLabel(): string
@@ -130,6 +156,8 @@ class Listing extends Model
         return match ($this->status) {
             self::STATUS_ACTIVE => 'Active',
             self::STATUS_INACTIVE => 'Inactive',
+            self::STATUS_RESERVED => 'Reserved',
+            self::STATUS_SOLD => 'Sold',
             default => ucfirst(str_replace('_', ' ', (string) $this->status)),
         };
     }

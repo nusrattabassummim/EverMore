@@ -26,7 +26,7 @@
             <x-flash-message />
 
             <!-- Summary Stats -->
-            <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div class="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
                 <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
                     <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Total Listings</p>
                     <p class="mt-1.5 text-2xl font-bold text-gray-900">{{ $totalCount }}</p>
@@ -38,6 +38,10 @@
                 <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
                     <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Inactive</p>
                     <p class="mt-1.5 text-2xl font-bold text-gray-700">{{ $inactiveCount }}</p>
+                </div>
+                <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+                    <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Reserved / Sold</p>
+                    <p class="mt-1.5 text-2xl font-bold text-gray-700">{{ $soldCount }}</p>
                 </div>
             </div>
 
@@ -107,9 +111,7 @@
                                     {{ $listing->title }}
                                 </h3>
 
-                                <p class="mt-1 text-lg font-bold text-gray-900">
-                                    {{ $listing->formattedPrice() }}
-                                </p>
+                                <x-listing-price :listing="$listing" class="mt-1" />
 
                                 <div class="mt-3 flex flex-wrap gap-2">
                                     <span class="inline-flex items-center rounded-md bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700">
@@ -129,12 +131,14 @@
                                         View
                                     </a>
 
-                                    <a
-                                        href="{{ route('seller.listings.edit', $listing) }}"
-                                        class="inline-flex flex-1 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition"
-                                    >
-                                        Edit
-                                    </a>
+                                    @can('update', $listing)
+                                        <a
+                                            href="{{ route('seller.listings.edit', $listing) }}"
+                                            class="inline-flex flex-1 items-center justify-center rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition"
+                                        >
+                                            Edit
+                                        </a>
+                                    @endcan
 
                                     @if ($listing->canToggleStatus())
                                         <form
