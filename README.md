@@ -52,4 +52,14 @@ Run `php artisan test`.
 
 ## Development Status
 
-Initial Laravel foundation and local development environment setup completed. Feature implementation is pending.
+- F1–F5 (marketplace, listings, condition disclosure, search, filters): implemented.
+- F6–F10 (pricing, bidding, auctions, orders, sales): implemented.
+- F11–F20: pending.
+
+### Auctions
+
+Ended auctions are closed automatically when any page is opened. To close them on time without visitors, also run:
+
+`php artisan schedule:work`
+
+Dates are stored in UTC and shown in Bangladesh time.
