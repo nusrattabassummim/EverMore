@@ -4,12 +4,17 @@ namespace App\Http\Controllers;
 
 use App\Models\Listing;
 use App\Models\Order;
+use App\Services\BidService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class ListingController extends Controller
 {
+    public function __construct(private readonly BidService $bidService)
+    {
+    }
+
     /**
      * Display a minimal product detail page.
      * Active listings are public; other listings are only visible to their owner and buyer.
@@ -21,7 +26,6 @@ class ListingController extends Controller
         $listing->load(['category', 'seller', 'images']);
 
         $auction = $listing->isAuction() ? $listing->latestAuction : null;
-        $auction?->load(['highestBid.bidder', 'bids.bidder']);
 
         // The viewer's own current order for this item, if there is one.
         $viewerOrder = $request->user()
@@ -35,6 +39,7 @@ class ListingController extends Controller
             'listing' => $listing,
             'viewerOrder' => $viewerOrder,
             'auction' => $auction,
+            'auctionState' => $auction ? $this->bidService->snapshot($auction, $request->user()) : null,
         ]);
     }
 }

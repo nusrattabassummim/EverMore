@@ -106,7 +106,9 @@
                             {{ $listing->title }}
                         </h1>
 
-                        <x-listing-price :listing="$listing" size="large" class="mt-4" />
+                        @unless ($auction)
+                            <x-listing-price :listing="$listing" size="large" class="mt-4" />
+                        @endunless
 
                         @include('listings.partials.purchase-panel')
 

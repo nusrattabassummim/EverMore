@@ -14,4 +14,12 @@ class AuctionPolicy
     {
         return $user->id === $auction->listing->user_id;
     }
+
+    /**
+     * Everyone except the seller may bid.
+     */
+    public function bid(User $user, Auction $auction): bool
+    {
+        return $user->id !== $auction->listing->user_id;
+    }
 }

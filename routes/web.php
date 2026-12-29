@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuctionController;
+use App\Http\Controllers\BidController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\MarketplaceController;
@@ -21,6 +22,7 @@ Route::get('/dashboard', function () {
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::get('/listings/{listing}', [ListingController::class, 'show'])->name('listings.show');
+Route::get('/auctions/{auction}/status', [BidController::class, 'status'])->name('auctions.status');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -51,6 +53,8 @@ Route::middleware('auth')->group(function () {
     Route::put('/my-auctions/{auction}', [AuctionController::class, 'update'])->name('auctions.update');
     Route::patch('/my-auctions/{auction}/cancel', [AuctionController::class, 'cancel'])->name('auctions.cancel');
     Route::patch('/my-auctions/{auction}/release-winner', [AuctionController::class, 'releaseWinner'])->name('auctions.release-winner');
+
+    Route::post('/auctions/{auction}/bids', [BidController::class, 'store'])->name('bids.store');
 });
 
 require __DIR__.'/auth.php';
