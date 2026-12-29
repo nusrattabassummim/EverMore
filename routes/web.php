@@ -3,6 +3,7 @@
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\MarketplaceController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SellerListingController;
@@ -31,6 +32,12 @@ Route::middleware('auth')->group(function () {
     Route::put('/my-listings/{listing}', [SellerListingController::class, 'update'])->name('seller.listings.update');
     Route::patch('/my-listings/{listing}/toggle-status', [SellerListingController::class, 'toggleStatus'])->name('seller.listings.toggle-status');
     Route::delete('/my-listings/{listing}/images/{image}', [SellerListingController::class, 'destroyImage'])->name('seller.listings.images.destroy');
+
+    Route::post('/listings/{listing}/orders', [OrderController::class, 'store'])->name('orders.store');
+    Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+    Route::patch('/orders/{order}/confirm', [OrderController::class, 'confirm'])->name('orders.confirm');
+    Route::patch('/orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
 });
 
 require __DIR__.'/auth.php';

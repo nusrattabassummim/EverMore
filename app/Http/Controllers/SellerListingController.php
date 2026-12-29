@@ -179,11 +179,26 @@ class SellerListingController extends Controller
 
         Gate::authorize('toggleStatus', $listing);
 
-        $newStatus = $listing->isActive()
-            ? Listing::STATUS_INACTIVE
-            : Listing::STATUS_ACTIVE;
+        // Lock the row and check again, so a purchase made a moment ago is never overwritten.
+        $newStatus = DB::transaction(function () use ($listing): ?string {
+            $locked = Listing::query()->lockForUpdate()->findOrFail($listing->id);
 
-        $listing->update(['status' => $newStatus]);
+            if (! $locked->canToggleStatus()) {
+                return null;
+            }
+
+            $status = $locked->isActive()
+                ? Listing::STATUS_INACTIVE
+                : Listing::STATUS_ACTIVE;
+
+            $locked->update(['status' => $status]);
+
+            return $status;
+        });
+
+        if ($newStatus === null) {
+            return back()->with('error', 'This listing status cannot be changed here.');
+        }
 
         $message = $newStatus === Listing::STATUS_ACTIVE
             ? "Listing \"{$listing->title}\" is now active."

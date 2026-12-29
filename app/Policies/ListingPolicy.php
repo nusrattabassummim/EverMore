@@ -3,13 +3,15 @@
 namespace App\Policies;
 
 use App\Models\Listing;
+use App\Models\Order;
 use App\Models\User;
 
 class ListingPolicy
 {
     /**
      * Determine whether the user can view the listing.
-     * Active listings are visible to everyone; non-active listings only to their owner.
+     * Active listings are visible to everyone; non-active listings only to their owner
+     * and to the buyer who has an order for the item.
      */
     public function view(?User $user, Listing $listing): bool
     {
@@ -17,7 +19,11 @@ class ListingPolicy
             return true;
         }
 
-        return $user !== null && $user->id === $listing->user_id;
+        if ($user === null) {
+            return false;
+        }
+
+        return $user->id === $listing->user_id || $this->hasConfirmedOrder($user, $listing);
     }
 
     /**
@@ -52,5 +58,14 @@ class ListingPolicy
     public function deleteImage(User $user, Listing $listing): bool
     {
         return $user->id === $listing->user_id && $listing->isEditable();
+    }
+
+    private function hasConfirmedOrder(User $user, Listing $listing): bool
+    {
+        return $listing->orders()
+            ->where('buyer_id', $user->id)
+            ->whereNotNull('confirmed_at')
+            ->where('status', '!=', Order::STATUS_CANCELLED)
+            ->exists();
     }
 }

@@ -90,6 +90,11 @@ class Listing extends Model
             ->orderBy('sort_order');
     }
 
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
+    }
+
     public function isActive(): bool
     {
         return $this->status === self::STATUS_ACTIVE;
@@ -116,6 +121,14 @@ class Listing extends Model
     public function isEditable(): bool
     {
         return ! $this->isReserved() && ! $this->isSold();
+    }
+
+    /**
+     * Whether a buyer can request this item at its asking price.
+     */
+    public function isAvailableToBuy(): bool
+    {
+        return $this->isActive();
     }
 
     public function canToggleStatus(): bool

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Listing;
+use App\Models\Order;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
@@ -10,16 +12,25 @@ class ListingController extends Controller
 {
     /**
      * Display a minimal product detail page.
-     * Active listings are public; inactive listings are only visible to their owner.
+     * Active listings are public; other listings are only visible to their owner and buyer.
      */
-    public function show(Listing $listing): View
+    public function show(Request $request, Listing $listing): View
     {
         Gate::authorize('view', $listing);
 
         $listing->load(['category', 'seller', 'images']);
 
+        // The viewer's own current order for this item, if there is one.
+        $viewerOrder = $request->user()
+            ?->purchases()
+            ->where('listing_id', $listing->id)
+            ->where('status', '!=', Order::STATUS_CANCELLED)
+            ->latest('id')
+            ->first();
+
         return view('listings.show', [
             'listing' => $listing,
+            'viewerOrder' => $viewerOrder,
         ]);
     }
 }

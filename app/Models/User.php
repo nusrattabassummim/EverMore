@@ -51,4 +51,20 @@ class User extends Authenticatable
     {
         return $this->hasMany(Listing::class);
     }
+
+    /**
+     * Orders this user made as a buyer.
+     */
+    public function purchases(): HasMany
+    {
+        return $this->hasMany(Order::class, 'buyer_id');
+    }
+
+    /**
+     * Accounts with marketplace records must stay, because other users' orders depend on them.
+     */
+    public function hasMarketplaceRecords(): bool
+    {
+        return $this->listings()->exists() || $this->purchases()->exists();
+    }
 }

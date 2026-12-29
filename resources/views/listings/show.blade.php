@@ -33,7 +33,11 @@
 
             @if (! $listing->isActive())
                 <div class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-                    This listing is currently <strong>{{ $listing->statusLabel() }}</strong> and is only visible to you as the owner.
+                    @if (auth()->id() === $listing->user_id)
+                        This listing is currently <strong>{{ $listing->statusLabel() }}</strong> and is hidden from the marketplace.
+                    @else
+                        This item is <strong>{{ $listing->statusLabel() }}</strong>. You can still see it because you are involved in this sale.
+                    @endif
                 </div>
             @endif
 
@@ -103,6 +107,8 @@
                         </h1>
 
                         <x-listing-price :listing="$listing" size="large" class="mt-4" />
+
+                        @include('listings.partials.purchase-panel')
 
                         <div class="mt-6 border-t border-gray-100 pt-4 text-sm text-gray-600">
                             <div class="flex items-center justify-between">
