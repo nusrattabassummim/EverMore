@@ -24,4 +24,17 @@ class OrderPolicy
     {
         return $user->id === $order->buyer_id;
     }
+
+    /**
+     * Sellers only see their own sales, and only after the buyer has confirmed.
+     */
+    public function viewSale(User $user, Order $order): bool
+    {
+        return $user->id === $order->seller_id && $order->confirmed_at !== null;
+    }
+
+    public function updateFulfilment(User $user, Order $order): bool
+    {
+        return $this->viewSale($user, $order);
+    }
 }

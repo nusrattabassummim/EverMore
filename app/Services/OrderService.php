@@ -128,6 +128,32 @@ class OrderService
     }
 
     /**
+     * The seller moves the order to its next step. Steps cannot be skipped or reversed.
+     */
+    public function advanceFulfilment(Order $order, string $newStatus): Order
+    {
+        DB::transaction(function () use ($order, $newStatus): void {
+            [$listing, $order] = $this->lockListingAndOrder($order);
+
+            if ($order->nextFulfilmentStatus() !== $newStatus) {
+                throw new OrderException('This order cannot be moved to that status.');
+            }
+
+            $order->update([
+                'status' => $newStatus,
+                Order::PROGRESS[$newStatus] => now(),
+            ]);
+
+            // The buyer can no longer cancel from this point, so the item is now sold.
+            if ($newStatus === Order::STATUS_PREPARING) {
+                $listing->update(['status' => Listing::STATUS_SOLD]);
+            }
+        }, 3);
+
+        return $order->refresh();
+    }
+
+    /**
      * Cancel every open purchase request for a listing. Call this only while the listing is locked.
      */
     public function cancelPendingRequests(Listing $listing, string $reason): void

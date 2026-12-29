@@ -38,6 +38,15 @@ class Order extends Model
         self::STATUS_HANDED_OVER => 'handed_over_at',
     ];
 
+    /**
+     * The seller moves a confirmed order forward one step at a time.
+     */
+    public const FULFILMENT_STEPS = [
+        self::STATUS_CONFIRMED => self::STATUS_PREPARING,
+        self::STATUS_PREPARING => self::STATUS_READY,
+        self::STATUS_READY => self::STATUS_HANDED_OVER,
+    ];
+
     protected $fillable = [
         'listing_id',
         'buyer_id',
@@ -94,6 +103,14 @@ class Order extends Model
     public function canBeCancelled(): bool
     {
         return in_array($this->status, [self::STATUS_PENDING, self::STATUS_CONFIRMED], true);
+    }
+
+    /**
+     * The only status the seller may choose next, or null when there is no next step.
+     */
+    public function nextFulfilmentStatus(): ?string
+    {
+        return self::FULFILMENT_STEPS[$this->status] ?? null;
     }
 
     public function statusLabel(): string

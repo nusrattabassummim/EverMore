@@ -61,6 +61,14 @@ class User extends Authenticatable
     }
 
     /**
+     * Confirmed sales of this user as a seller. Unconfirmed requests are not sales yet.
+     */
+    public function sales(): HasMany
+    {
+        return $this->hasMany(Order::class, 'seller_id')->whereNotNull('confirmed_at');
+    }
+
+    /**
      * Accounts with marketplace records must stay, because other users' orders depend on them.
      */
     public function hasMarketplaceRecords(): bool
