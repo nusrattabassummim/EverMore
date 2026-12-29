@@ -112,7 +112,7 @@ class Order extends Model
     }
 
     /**
-     * A buyer may cancel only before the seller starts preparing the item.
+     * The buyer or seller may cancel only before the seller starts preparing the item.
      */
     public function canBeCancelled(): bool
     {

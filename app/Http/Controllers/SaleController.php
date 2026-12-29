@@ -68,4 +68,22 @@ class SaleController extends Controller
             ->route('sales.show', $order)
             ->with('success', "Order status updated to \"{$order->statusLabel()}\".");
     }
+
+    /**
+     * Cancel a confirmed sale before preparation starts.
+     */
+    public function cancel(Order $order): RedirectResponse
+    {
+        Gate::authorize('cancelSale', $order);
+
+        try {
+            $this->orderService->cancel($order, 'Cancelled by the seller.');
+        } catch (OrderException $e) {
+            return redirect()->route('sales.show', $order)->with('error', $e->getMessage());
+        }
+
+        return redirect()
+            ->route('sales.show', $order)
+            ->with('success', 'The sale was cancelled and the item was released.');
+    }
 }

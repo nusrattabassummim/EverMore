@@ -122,6 +122,26 @@ class SellerSalesTest extends TestCase
         $this->assertSame(Order::STATUS_CONFIRMED, $order->fresh()->status);
     }
 
+    public function test_seller_can_cancel_a_confirmed_sale_only_before_preparing(): void
+    {
+        $order = $this->confirmedOrder();
+        $url = route('sales.cancel', $order);
+
+        $this->actingAs($order->buyer)->patch($url)->assertForbidden();
+        $this->actingAs(User::factory()->create())->patch($url)->assertForbidden();
+
+        $this->actingAs($order->seller)->get(route('sales.show', $order))->assertSee('Cancel sale');
+        $this->patch($url)->assertSessionHas('success');
+        $this->assertSame(Order::STATUS_CANCELLED, $order->fresh()->status);
+        $this->assertSame('Cancelled by the seller.', $order->fresh()->cancel_reason);
+        $this->assertSame(Listing::STATUS_ACTIVE, $order->listing->fresh()->status);
+
+        $started = $this->confirmedOrder();
+        app(OrderService::class)->advanceFulfilment($started, Order::STATUS_PREPARING);
+        $this->actingAs($started->seller)->patch(route('sales.cancel', $started))->assertSessionHas('error');
+        $this->assertSame(Order::STATUS_PREPARING, $started->fresh()->status);
+    }
+
     public function test_cancelled_sale_cannot_be_fulfilled_and_is_not_counted_in_the_total(): void
     {
         $order = $this->confirmedOrder(['price' => '900.00']);

@@ -36,6 +36,7 @@ class AuctionService
 
             $auction = Auction::create([
                 'listing_id' => $listing->id,
+                'original_price' => $listing->price,
                 'starting_price' => $data['starting_price'],
                 'min_increment' => $data['min_increment'],
                 'starts_at' => $data['starts_at'],
@@ -95,7 +96,7 @@ class AuctionService
                 'closed_at' => now(),
             ]);
 
-            $listing->returnToSeller();
+            $listing->returnToSeller($auction->original_price);
         }, 3);
     }
 
@@ -120,7 +121,7 @@ class AuctionService
                     'closed_at' => now(),
                 ]);
 
-                $listing->returnToSeller();
+                $listing->returnToSeller($auction->original_price);
 
                 return;
             }

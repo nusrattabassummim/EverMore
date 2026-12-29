@@ -27,6 +27,7 @@ class Auction extends Model
 
     protected $fillable = [
         'listing_id',
+        'original_price',
         'starting_price',
         'min_increment',
         'starts_at',
@@ -38,6 +39,7 @@ class Auction extends Model
     ];
 
     protected $casts = [
+        'original_price' => 'decimal:2',
         'starting_price' => 'decimal:2',
         'min_increment' => 'decimal:2',
         'starts_at' => 'datetime',

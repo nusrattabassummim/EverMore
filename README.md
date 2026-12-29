@@ -37,8 +37,10 @@ A peer-to-peer secondhand goods marketplace for buying and selling pre-owned pro
 7. Create a database named `evermore`.
 8. Configure database credentials in `.env`.
 9. Run `php artisan migrate`.
-10. Run `npm run build`.
-11. Run `php artisan serve`.
+10. Run `php artisan db:seed --class=CategorySeeder` to add the product categories.
+11. Run `php artisan storage:link` so uploaded photos are visible.
+12. Run `npm run build`.
+13. Run `php artisan serve`.
 
 Windows PowerShell users may use `npm.cmd` instead of `npm` if script execution is restricted.
 

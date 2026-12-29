@@ -133,13 +133,15 @@ class Listing extends Model
 
     /**
      * After an unsuccessful auction the item goes back to the seller, hidden and fixed-price.
-     * It stays hidden so the low starting bid never becomes a buy-now price by accident.
+     * The asking price from before the auction is restored, so the low starting bid never
+     * becomes a buy-now price by accident.
      */
-    public function returnToSeller(): void
+    public function returnToSeller(?string $askingPrice): void
     {
         $this->update([
             'status' => self::STATUS_INACTIVE,
             'sale_type' => self::SALE_FIXED,
+            'price' => $askingPrice ?? $this->price,
         ]);
     }
 
@@ -253,13 +255,14 @@ class Listing extends Model
             return $query;
         }
 
-        $escaped = addcslashes($term, '\\%_');
+        // '!' is the escape character because MariaDB and SQLite read a backslash differently.
+        $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $term);
         $pattern = '%'.$escaped.'%';
 
         return $query->where(function (Builder $subQuery) use ($pattern): void {
-            $subQuery->whereRaw("title like ? escape '\\'", [$pattern])
-                ->orWhereRaw("description like ? escape '\\'", [$pattern])
-                ->orWhereRaw("brand like ? escape '\\'", [$pattern]);
+            $subQuery->whereRaw("title like ? escape '!'", [$pattern])
+                ->orWhereRaw("description like ? escape '!'", [$pattern])
+                ->orWhereRaw("brand like ? escape '!'", [$pattern]);
         });
     }
 

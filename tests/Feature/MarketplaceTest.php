@@ -174,6 +174,20 @@ class MarketplaceTest extends TestCase
         $response->assertDontSee($other->title);
     }
 
+    public function test_search_treats_special_characters_literally_and_uses_portable_sql(): void
+    {
+        $match = Listing::factory()->create(['title' => 'Wow! A_B C\\D Lamp']);
+        $other = Listing::factory()->create(['title' => 'Wow AXB CD Lamp']);
+
+        foreach (['Wow!', 'A_B', 'C\\D'] as $keyword) {
+            $this->assertSame([$match->id], Listing::query()->search($keyword)->pluck('id')->all());
+        }
+
+        // MariaDB reads a backslash before a quote as an escaped quote, which broke every search.
+        $this->assertStringNotContainsString('\\', Listing::query()->search('lamp')->toSql());
+        $this->assertSame(2, Listing::query()->search('lamp')->count());
+    }
+
     // -------------------------------------------------------------------------
     // F5: Advanced Catalog Filtering and Sorting
     // -------------------------------------------------------------------------

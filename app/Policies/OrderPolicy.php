@@ -33,6 +33,14 @@ class OrderPolicy
         return $user->id === $order->seller_id && $order->confirmed_at !== null;
     }
 
+    /**
+     * A seller can end a confirmed sale, for example when the buyer stops replying.
+     */
+    public function cancelSale(User $user, Order $order): bool
+    {
+        return $this->viewSale($user, $order);
+    }
+
     public function updateFulfilment(User $user, Order $order): bool
     {
         return $this->viewSale($user, $order);

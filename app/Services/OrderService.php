@@ -107,7 +107,7 @@ class OrderService
     }
 
     /**
-     * The buyer cancels before the seller starts preparing. The item becomes available again.
+     * The buyer or seller cancels before preparation starts. The item becomes available again.
      */
     public function cancel(Order $order, string $reason = 'Cancelled by the buyer.'): Order
     {
@@ -203,7 +203,7 @@ class OrderService
         }
 
         if ($order->isAuctionOrder()) {
-            $listing->returnToSeller();
+            $listing->returnToSeller($order->auction->original_price);
         } else {
             $listing->update(['status' => Listing::STATUS_ACTIVE]);
         }

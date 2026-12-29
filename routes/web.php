@@ -46,6 +46,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/my-sales', [SaleController::class, 'index'])->name('sales.index');
     Route::get('/my-sales/{order}', [SaleController::class, 'show'])->name('sales.show');
     Route::patch('/my-sales/{order}/status', [SaleController::class, 'updateStatus'])->name('sales.update-status');
+    Route::patch('/my-sales/{order}/cancel', [SaleController::class, 'cancel'])->name('sales.cancel');
 
     Route::get('/my-listings/{listing}/auction/create', [AuctionController::class, 'create'])->name('auctions.create');
     Route::post('/my-listings/{listing}/auction', [AuctionController::class, 'store'])->name('auctions.store');

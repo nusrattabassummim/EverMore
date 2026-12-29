@@ -221,6 +221,32 @@ class AuctionManagementTest extends TestCase
         $this->assertTrue($listing->fresh()->hasOpenAuction());
     }
 
+    public function test_original_asking_price_returns_after_an_unsuccessful_auction(): void
+    {
+        foreach (['cancelled', 'no bids', 'winner cancels'] as $case) {
+            $listing = Listing::factory()->create(['price' => '5000.00']);
+            $this->actingAs($listing->seller)->post(route('auctions.store', $listing), $this->payload(['starts_at' => '']));
+            $auction = $listing->auctions()->firstOrFail();
+            $this->assertSame('500.00', $listing->fresh()->price);
+
+            if ($case === 'cancelled') {
+                app(AuctionService::class)->cancel($auction);
+            } else {
+                if ($case === 'winner cancels') {
+                    $this->addHighestBid($auction, '700.00');
+                }
+                $auction->update(['ends_at' => now()->subMinute()]);
+                app(AuctionService::class)->close($auction);
+                if ($case === 'winner cancels') {
+                    app(OrderService::class)->cancel($auction->fresh()->order);
+                }
+            }
+
+            $this->assertSame('5000.00', $listing->fresh()->price, $case);
+            $this->assertSame(Listing::STATUS_INACTIVE, $listing->fresh()->status, $case);
+        }
+    }
+
     public function test_highest_bidder_wins_and_can_confirm_the_order_at_the_winning_price(): void
     {
         $auction = Auction::factory()->create();
