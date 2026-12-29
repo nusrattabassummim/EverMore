@@ -69,6 +69,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Display Timezone
+    |--------------------------------------------------------------------------
+    |
+    | Dates are stored in UTC above, but shown to buyers and sellers in this
+    | timezone because EverMore serves Bangladesh.
+    |
+    */
+
+    'display_timezone' => 'Asia/Dhaka',
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Locale Configuration
     |--------------------------------------------------------------------------
     |

@@ -3,13 +3,15 @@
 namespace App\Policies;
 
 use App\Models\Listing;
+use App\Models\Order;
 use App\Models\User;
 
 class ListingPolicy
 {
     /**
      * Determine whether the user can view the listing.
-     * Active listings are visible to everyone; non-active listings only to their owner.
+     * Active listings are visible to everyone; non-active listings only to their owner
+     * to the buyer who has an order for the item, and to people who bid in its auction.
      */
     public function view(?User $user, Listing $listing): bool
     {
@@ -17,7 +19,13 @@ class ListingPolicy
             return true;
         }
 
-        return $user !== null && $user->id === $listing->user_id;
+        if ($user === null) {
+            return false;
+        }
+
+        return $user->id === $listing->user_id
+            || $this->hasConfirmedOrder($user, $listing)
+            || $this->hasBidInAuction($user, $listing);
     }
 
     /**
@@ -30,10 +38,11 @@ class ListingPolicy
 
     /**
      * Determine whether the user can update the listing.
+     * Reserved, sold and auctioned listings are locked so the price and details cannot change.
      */
     public function update(User $user, Listing $listing): bool
     {
-        return $user->id === $listing->user_id;
+        return $user->id === $listing->user_id && $listing->isEditable();
     }
 
     /**
@@ -46,10 +55,34 @@ class ListingPolicy
     }
 
     /**
+     * Determine whether the user can sell the listing by auction.
+     */
+    public function startAuction(User $user, Listing $listing): bool
+    {
+        return $user->id === $listing->user_id && $listing->canStartAuction();
+    }
+
+    /**
      * Determine whether the user can remove an image from the listing.
      */
     public function deleteImage(User $user, Listing $listing): bool
     {
-        return $user->id === $listing->user_id;
+        return $user->id === $listing->user_id && $listing->isEditable();
+    }
+
+    private function hasBidInAuction(User $user, Listing $listing): bool
+    {
+        return $listing->isAuction()
+            && $listing->latestAuction !== null
+            && $listing->latestAuction->bids()->where('user_id', $user->id)->exists();
+    }
+
+    private function hasConfirmedOrder(User $user, Listing $listing): bool
+    {
+        return $listing->orders()
+            ->where('buyer_id', $user->id)
+            ->whereNotNull('confirmed_at')
+            ->where('status', '!=', Order::STATUS_CANCELLED)
+            ->exists();
     }
 }

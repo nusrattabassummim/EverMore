@@ -24,7 +24,7 @@ class CatalogService
 
         $listings = Listing::query()
             ->active()
-            ->with(['category', 'seller', 'images'])
+            ->with(['category', 'seller', 'images', 'latestAuction.highestBid'])
             ->search($filters['q'])
             ->filter($filters)
             ->applySort($filters['sort'])

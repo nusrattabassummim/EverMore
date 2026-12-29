@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use App\Support\Money;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Listing extends Model
 {
@@ -14,6 +16,11 @@ class Listing extends Model
 
     public const STATUS_ACTIVE = 'active';
     public const STATUS_INACTIVE = 'inactive';
+    public const STATUS_RESERVED = 'reserved';
+    public const STATUS_SOLD = 'sold';
+
+    public const SALE_FIXED = 'fixed';
+    public const SALE_AUCTION = 'auction';
 
     public const SORT_NEWEST = 'newest';
     public const SORT_LOWEST_PRICE = 'lowest_price';
@@ -65,6 +72,7 @@ class Listing extends Model
         'maintenance_history',
         'functionality',
         'status',
+        'sale_type',
     ];
 
     protected $casts = [
@@ -87,6 +95,56 @@ class Listing extends Model
             ->orderBy('sort_order');
     }
 
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
+    }
+
+    public function auctions(): HasMany
+    {
+        return $this->hasMany(Auction::class);
+    }
+
+    /**
+     * Only one auction can be open at a time, so the newest one is always the current one.
+     */
+    public function latestAuction(): HasOne
+    {
+        return $this->hasOne(Auction::class)->latestOfMany();
+    }
+
+    public function isAuction(): bool
+    {
+        return $this->sale_type === self::SALE_AUCTION;
+    }
+
+    public function hasOpenAuction(): bool
+    {
+        return $this->isAuction() && $this->latestAuction?->isOpen() === true;
+    }
+
+    /**
+     * A seller can start an auction for any listing that is not sold, reserved or already in one.
+     */
+    public function canStartAuction(): bool
+    {
+        return ($this->isActive() || $this->isInactive()) && ! $this->hasOpenAuction();
+    }
+
+    /**
+     * After an unsuccessful auction the item goes back to the seller, hidden and fixed-price.
+     * The asking price from before the auction is restored, so the low starting bid never
+     * becomes a buy-now price by accident.
+     */
+    public function returnToSeller(?string $askingPrice): void
+    {
+        $this->update([
+            'status' => self::STATUS_INACTIVE,
+            'sale_type' => self::SALE_FIXED,
+            'price' => $askingPrice ?? $this->price,
+        ]);
+    }
+
     public function isActive(): bool
     {
         return $this->status === self::STATUS_ACTIVE;
@@ -97,9 +155,37 @@ class Listing extends Model
         return $this->status === self::STATUS_INACTIVE;
     }
 
+    public function isReserved(): bool
+    {
+        return $this->status === self::STATUS_RESERVED;
+    }
+
+    public function isSold(): bool
+    {
+        return $this->status === self::STATUS_SOLD;
+    }
+
+    /**
+     * The seller may only change a listing (including its price) while it is not reserved,
+     * sold or in an open auction.
+     */
+    public function isEditable(): bool
+    {
+        return ! $this->isReserved() && ! $this->isSold() && ! $this->hasOpenAuction();
+    }
+
+    /**
+     * Whether a buyer can request this item at its asking price. Auction items are sold by bidding.
+     */
+    public function isAvailableToBuy(): bool
+    {
+        return $this->isActive() && ! $this->isAuction();
+    }
+
     public function canToggleStatus(): bool
     {
-        return in_array($this->status, [self::STATUS_ACTIVE, self::STATUS_INACTIVE], true);
+        return in_array($this->status, [self::STATUS_ACTIVE, self::STATUS_INACTIVE], true)
+            && ! $this->hasOpenAuction();
     }
 
     public function isFree(): bool
@@ -109,10 +195,19 @@ class Listing extends Model
 
     public function formattedPrice(): string
     {
-        $amount = (float) $this->price;
-        $decimals = fmod($amount, 1.0) !== 0.0 ? 2 : 0;
+        return $this->isAuction() && $this->latestAuction !== null
+            ? $this->latestAuction->formattedCurrentPrice()
+            : Money::format($this->price);
+    }
 
-        return '৳ '.number_format($amount, $decimals);
+    /**
+     * Short text explaining what the displayed price means.
+     */
+    public function priceLabel(): string
+    {
+        return $this->isAuction() && $this->latestAuction !== null
+            ? $this->latestAuction->priceLabel()
+            : 'Asking price';
     }
 
     public function conditionLabel(): string
@@ -130,6 +225,8 @@ class Listing extends Model
         return match ($this->status) {
             self::STATUS_ACTIVE => 'Active',
             self::STATUS_INACTIVE => 'Inactive',
+            self::STATUS_RESERVED => 'Reserved',
+            self::STATUS_SOLD => 'Sold',
             default => ucfirst(str_replace('_', ' ', (string) $this->status)),
         };
     }
@@ -158,13 +255,14 @@ class Listing extends Model
             return $query;
         }
 
-        $escaped = addcslashes($term, '\\%_');
+        // '!' is the escape character because MariaDB and SQLite read a backslash differently.
+        $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $term);
         $pattern = '%'.$escaped.'%';
 
         return $query->where(function (Builder $subQuery) use ($pattern): void {
-            $subQuery->whereRaw("title like ? escape '\\'", [$pattern])
-                ->orWhereRaw("description like ? escape '\\'", [$pattern])
-                ->orWhereRaw("brand like ? escape '\\'", [$pattern]);
+            $subQuery->whereRaw("title like ? escape '!'", [$pattern])
+                ->orWhereRaw("description like ? escape '!'", [$pattern])
+                ->orWhereRaw("brand like ? escape '!'", [$pattern]);
         });
     }
 

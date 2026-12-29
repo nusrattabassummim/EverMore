@@ -27,19 +27,21 @@ class SellerListingController extends Controller
     {
         $listings = $request->user()
             ->listings()
-            ->with(['category', 'images'])
+            ->with(['category', 'images', 'latestAuction.highestBid'])
             ->latest()
             ->paginate(10);
 
         $totalCount = $request->user()->listings()->count();
         $activeCount = $request->user()->listings()->where('status', Listing::STATUS_ACTIVE)->count();
         $inactiveCount = $request->user()->listings()->where('status', Listing::STATUS_INACTIVE)->count();
+        $soldCount = $request->user()->listings()->whereIn('status', [Listing::STATUS_RESERVED, Listing::STATUS_SOLD])->count();
 
         return view('seller.listings.index', [
             'listings' => $listings,
             'totalCount' => $totalCount,
             'activeCount' => $activeCount,
             'inactiveCount' => $inactiveCount,
+            'soldCount' => $soldCount,
         ]);
     }
 
@@ -131,6 +133,10 @@ class SellerListingController extends Controller
 
         try {
             DB::transaction(function () use ($request, $listing, &$storedPaths): void {
+                // Lock the row and check again, in case the item was reserved a moment ago.
+                $listing = Listing::query()->lockForUpdate()->findOrFail($listing->id);
+                Gate::authorize('update', $listing);
+
                 $data = $request->safe()->except(['images']);
                 $listing->update($data);
 
@@ -173,11 +179,26 @@ class SellerListingController extends Controller
 
         Gate::authorize('toggleStatus', $listing);
 
-        $newStatus = $listing->isActive()
-            ? Listing::STATUS_INACTIVE
-            : Listing::STATUS_ACTIVE;
+        // Lock the row and check again, so a purchase made a moment ago is never overwritten.
+        $newStatus = DB::transaction(function () use ($listing): ?string {
+            $locked = Listing::query()->lockForUpdate()->findOrFail($listing->id);
 
-        $listing->update(['status' => $newStatus]);
+            if (! $locked->canToggleStatus()) {
+                return null;
+            }
+
+            $status = $locked->isActive()
+                ? Listing::STATUS_INACTIVE
+                : Listing::STATUS_ACTIVE;
+
+            $locked->update(['status' => $status]);
+
+            return $status;
+        });
+
+        if ($newStatus === null) {
+            return back()->with('error', 'This listing status cannot be changed here.');
+        }
 
         $message = $newStatus === Listing::STATUS_ACTIVE
             ? "Listing \"{$listing->title}\" is now active."

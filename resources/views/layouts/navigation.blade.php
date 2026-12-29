@@ -110,6 +110,14 @@
                                 {{ __('My Listings') }}
                             </x-dropdown-link>
 
+                            <x-dropdown-link :href="route('orders.index')">
+                                {{ __('My Orders') }}
+                            </x-dropdown-link>
+
+                            <x-dropdown-link :href="route('sales.index')">
+                                {{ __('My Sales') }}
+                            </x-dropdown-link>
+
                             <x-dropdown-link :href="route('profile.edit')">
                                 {{ __('Profile') }}
                             </x-dropdown-link>
@@ -196,6 +204,12 @@
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('seller.listings.index')" :active="request()->routeIs('seller.listings.index', 'seller.listings.edit')">
                     {{ __('My Listings') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('orders.index')" :active="request()->routeIs('orders.*')">
+                    {{ __('My Orders') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('sales.index')" :active="request()->routeIs('sales.*')">
+                    {{ __('My Sales') }}
                 </x-responsive-nav-link>
             @endauth
         </div>
