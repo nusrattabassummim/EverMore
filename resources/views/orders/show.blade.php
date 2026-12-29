@@ -52,7 +52,14 @@
                                 Confirm order for {{ $order->formattedPrice() }}
                             </button>
                         </form>
-                        <p class="mt-2 text-center text-xs text-gray-500">The item is not held for you until you confirm. EverMore does not take online payment.</p>
+                        <p class="mt-2 text-center text-xs text-gray-500">
+                            @if ($order->isAuctionOrder())
+                                You won this auction. Please confirm within {{ \App\Models\Auction::CONFIRM_HOURS }} hours, or the seller may release the item.
+                            @else
+                                The item is not held for you until you confirm.
+                            @endif
+                            EverMore does not take online payment.
+                        </p>
                     @endif
 
                     @if ($order->canBeCancelled())

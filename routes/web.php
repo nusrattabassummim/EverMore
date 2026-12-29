@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AuctionController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\MarketplaceController;
@@ -43,6 +44,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/my-sales', [SaleController::class, 'index'])->name('sales.index');
     Route::get('/my-sales/{order}', [SaleController::class, 'show'])->name('sales.show');
     Route::patch('/my-sales/{order}/status', [SaleController::class, 'updateStatus'])->name('sales.update-status');
+
+    Route::get('/my-listings/{listing}/auction/create', [AuctionController::class, 'create'])->name('auctions.create');
+    Route::post('/my-listings/{listing}/auction', [AuctionController::class, 'store'])->name('auctions.store');
+    Route::get('/my-auctions/{auction}', [AuctionController::class, 'show'])->name('auctions.show');
+    Route::put('/my-auctions/{auction}', [AuctionController::class, 'update'])->name('auctions.update');
+    Route::patch('/my-auctions/{auction}/cancel', [AuctionController::class, 'cancel'])->name('auctions.cancel');
+    Route::patch('/my-auctions/{auction}/release-winner', [AuctionController::class, 'releaseWinner'])->name('auctions.release-winner');
 });
 
 require __DIR__.'/auth.php';

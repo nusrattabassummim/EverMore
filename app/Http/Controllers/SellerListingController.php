@@ -27,7 +27,7 @@ class SellerListingController extends Controller
     {
         $listings = $request->user()
             ->listings()
-            ->with(['category', 'images'])
+            ->with(['category', 'images', 'latestAuction.highestBid'])
             ->latest()
             ->paginate(10);
 

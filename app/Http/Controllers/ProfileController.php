@@ -51,7 +51,7 @@ class ProfileController extends Controller
 
         if ($user->hasMarketplaceRecords()) {
             throw ValidationException::withMessages([
-                'password' => 'This account cannot be deleted because it has listings or orders.',
+                'password' => 'This account cannot be deleted because it has listings, orders or bids.',
             ])->errorBag('userDeletion');
         }
 

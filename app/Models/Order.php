@@ -6,6 +6,7 @@ use App\Support\Money;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Order extends Model
 {
@@ -85,6 +86,19 @@ class Order extends Model
     public function seller(): BelongsTo
     {
         return $this->belongsTo(User::class, 'seller_id');
+    }
+
+    /**
+     * The auction this order came from, if it was not a fixed-price purchase.
+     */
+    public function auction(): HasOne
+    {
+        return $this->hasOne(Auction::class);
+    }
+
+    public function isAuctionOrder(): bool
+    {
+        return $this->auction !== null;
     }
 
     public function isPending(): bool

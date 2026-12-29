@@ -11,7 +11,7 @@ class ListingPolicy
     /**
      * Determine whether the user can view the listing.
      * Active listings are visible to everyone; non-active listings only to their owner
-     * and to the buyer who has an order for the item.
+     * to the buyer who has an order for the item, and to people who bid in its auction.
      */
     public function view(?User $user, Listing $listing): bool
     {
@@ -23,7 +23,9 @@ class ListingPolicy
             return false;
         }
 
-        return $user->id === $listing->user_id || $this->hasConfirmedOrder($user, $listing);
+        return $user->id === $listing->user_id
+            || $this->hasConfirmedOrder($user, $listing)
+            || $this->hasBidInAuction($user, $listing);
     }
 
     /**
@@ -36,7 +38,7 @@ class ListingPolicy
 
     /**
      * Determine whether the user can update the listing.
-     * Reserved and sold listings are locked so the agreed price and details cannot change.
+     * Reserved, sold and auctioned listings are locked so the price and details cannot change.
      */
     public function update(User $user, Listing $listing): bool
     {
@@ -53,11 +55,26 @@ class ListingPolicy
     }
 
     /**
+     * Determine whether the user can sell the listing by auction.
+     */
+    public function startAuction(User $user, Listing $listing): bool
+    {
+        return $user->id === $listing->user_id && $listing->canStartAuction();
+    }
+
+    /**
      * Determine whether the user can remove an image from the listing.
      */
     public function deleteImage(User $user, Listing $listing): bool
     {
         return $user->id === $listing->user_id && $listing->isEditable();
+    }
+
+    private function hasBidInAuction(User $user, Listing $listing): bool
+    {
+        return $listing->isAuction()
+            && $listing->latestAuction !== null
+            && $listing->latestAuction->bids()->where('user_id', $user->id)->exists();
     }
 
     private function hasConfirmedOrder(User $user, Listing $listing): bool

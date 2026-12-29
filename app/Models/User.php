@@ -68,11 +68,28 @@ class User extends Authenticatable
         return $this->hasMany(Order::class, 'seller_id')->whereNotNull('confirmed_at');
     }
 
+    public function bids(): HasMany
+    {
+        return $this->hasMany(Bid::class);
+    }
+
+    /**
+     * Name shown in public bid history, e.g. "Nusrat Mim" becomes "N***m".
+     */
+    public function maskedName(): string
+    {
+        $name = trim($this->name);
+
+        return mb_substr($name, 0, 1).'***'.mb_substr($name, -1);
+    }
+
     /**
      * Accounts with marketplace records must stay, because other users' orders depend on them.
      */
     public function hasMarketplaceRecords(): bool
     {
-        return $this->listings()->exists() || $this->purchases()->exists();
+        return $this->listings()->exists()
+            || $this->purchases()->exists()
+            || $this->bids()->exists();
     }
 }

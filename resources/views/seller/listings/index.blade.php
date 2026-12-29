@@ -140,6 +140,24 @@
                                         </a>
                                     @endcan
 
+                                    @can('startAuction', $listing)
+                                        <a
+                                            href="{{ route('auctions.create', $listing) }}"
+                                            class="inline-flex flex-1 items-center justify-center whitespace-nowrap rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition"
+                                        >
+                                            Sell by auction
+                                        </a>
+                                    @endcan
+
+                                    @if ($listing->isAuction() && $listing->latestAuction)
+                                        <a
+                                            href="{{ route('auctions.show', $listing->latestAuction) }}"
+                                            class="inline-flex flex-1 items-center justify-center whitespace-nowrap rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition"
+                                        >
+                                            Manage auction
+                                        </a>
+                                    @endif
+
                                     @if ($listing->canToggleStatus())
                                         <form
                                             method="POST"

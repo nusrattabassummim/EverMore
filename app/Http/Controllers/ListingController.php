@@ -20,6 +20,9 @@ class ListingController extends Controller
 
         $listing->load(['category', 'seller', 'images']);
 
+        $auction = $listing->isAuction() ? $listing->latestAuction : null;
+        $auction?->load(['highestBid.bidder', 'bids.bidder']);
+
         // The viewer's own current order for this item, if there is one.
         $viewerOrder = $request->user()
             ?->purchases()
@@ -31,6 +34,7 @@ class ListingController extends Controller
         return view('listings.show', [
             'listing' => $listing,
             'viewerOrder' => $viewerOrder,
+            'auction' => $auction,
         ]);
     }
 }

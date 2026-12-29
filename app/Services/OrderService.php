@@ -70,11 +70,14 @@ class OrderService
                     return 'This order can no longer be confirmed.';
                 }
 
-                if (! $listing->isAvailableToBuy()) {
+                // An auction winner already owns the reservation at the winning price.
+                $isAuctionWin = $order->isAuctionOrder() && $order->active_listing_id === $listing->id;
+
+                if (! $isAuctionWin && ! $listing->isAvailableToBuy()) {
                     return 'This item is no longer available.';
                 }
 
-                if (! Money::same($order->price, $listing->price)) {
+                if (! $isAuctionWin && ! Money::same($order->price, $listing->price)) {
                     $this->markCancelled($order, 'The asking price changed.');
 
                     return "The asking price changed from {$order->formattedPrice()} to {$listing->formattedPrice()}. Please request the item again if you still want it.";
@@ -115,16 +118,26 @@ class OrderService
                 throw new OrderException('This order can no longer be cancelled.');
             }
 
-            $ownedTheItem = $order->active_listing_id !== null;
-
-            $this->markCancelled($order, $reason);
-
-            if ($ownedTheItem) {
-                $listing->update(['status' => Listing::STATUS_ACTIVE]);
-            }
+            $this->cancelAndRelease($listing, $order, $reason);
         }, 3);
 
         return $order->refresh();
+    }
+
+    /**
+     * Cancel an order only if the buyer has still not confirmed it.
+     */
+    public function cancelUnconfirmed(Order $order, string $reason): void
+    {
+        DB::transaction(function () use ($order, $reason): void {
+            [$listing, $order] = $this->lockListingAndOrder($order);
+
+            if (! $order->isPending()) {
+                throw new OrderException('The buyer has already answered this order.');
+            }
+
+            $this->cancelAndRelease($listing, $order, $reason);
+        }, 3);
     }
 
     /**
@@ -174,6 +187,26 @@ class OrderService
         $lockedOrder = Order::query()->lockForUpdate()->findOrFail($order->id);
 
         return [$listing, $lockedOrder];
+    }
+
+    /**
+     * Cancel an order and, if it was holding the item, make the item available again.
+     */
+    private function cancelAndRelease(Listing $listing, Order $order, string $reason): void
+    {
+        $heldTheItem = $order->active_listing_id !== null;
+
+        $this->markCancelled($order, $reason);
+
+        if (! $heldTheItem) {
+            return;
+        }
+
+        if ($order->isAuctionOrder()) {
+            $listing->returnToSeller();
+        } else {
+            $listing->update(['status' => Listing::STATUS_ACTIVE]);
+        }
     }
 
     private function markCancelled(Order $order, string $reason): void
