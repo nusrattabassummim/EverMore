@@ -86,6 +86,7 @@
 
             @include('shipments.partials.delivery-details')
             @include('shipments.partials.panel')
+            @include('reviews.partials.panel')
         </div>
     </div>
 </x-app-layout>

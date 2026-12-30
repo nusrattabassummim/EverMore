@@ -49,6 +49,14 @@ class OrderPolicy
         return $this->view($user, $order) || $this->viewSale($user, $order);
     }
 
+    /**
+     * The buyer and the seller may review each other once the transaction is complete.
+     */
+    public function review(User $user, Order $order): bool
+    {
+        return $order->isCompleted() && $this->track($user, $order);
+    }
+
     public function updateFulfilment(User $user, Order $order): bool
     {
         return $this->viewSale($user, $order);

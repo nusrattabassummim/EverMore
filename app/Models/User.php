@@ -87,6 +87,21 @@ class User extends Authenticatable
         return $this->hasOne(SellerProfile::class);
     }
 
+    public function reviewsReceived(): HasMany
+    {
+        return $this->hasMany(Review::class, 'reviewee_id');
+    }
+
+    /**
+     * Average buyer rating of this seller, or null while nobody has reviewed them.
+     */
+    public function sellerRating(): ?string
+    {
+        $average = $this->reviewsReceived()->aboutSeller()->avg('rating');
+
+        return $average === null ? null : number_format((float) $average, 1);
+    }
+
     /**
      * Name shown in public bid history, e.g. "Nusrat Mim" becomes "N***m".
      */

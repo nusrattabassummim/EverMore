@@ -93,6 +93,7 @@
             </div>
 
             @include('shipments.partials.panel')
+            @include('reviews.partials.panel')
         </div>
     </div>
 </x-app-layout>

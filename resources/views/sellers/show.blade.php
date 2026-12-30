@@ -28,6 +28,14 @@
                         <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">Completed sales</dt>
                         <dd class="mt-1 text-2xl font-bold text-emerald-700">{{ $completedCount }}</dd>
                     </div>
+                    <div>
+                        <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">Seller rating</dt>
+                        <dd class="mt-1 text-2xl font-bold text-amber-600">{{ $rating ? "★ {$rating}" : '—' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">Feedback</dt>
+                        <dd class="mt-1"><a href="{{ route('reviews.index', $seller) }}" class="text-sm font-semibold text-emerald-700 hover:text-emerald-800">Read all feedback ({{ $reviewCount }})</a></dd>
+                    </div>
                 </dl>
             </section>
 

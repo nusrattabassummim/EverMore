@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\DeliveryEvent;
 use App\Models\Order;
+use App\Models\Review;
 use App\Models\Shipment;
 use App\Notifications\MarketplaceNotification;
 
@@ -58,6 +59,15 @@ class NotificationService
 
         $order->buyer->notify(new MarketplaceNotification($title, $message, $url));
         $order->seller->notify(new MarketplaceNotification($title, $message, $url));
+    }
+
+    public function reviewReceived(Order $order, Review $review): void
+    {
+        $message = "\"{$order->item_title}\": {$review->rating} out of 5.";
+
+        $review->isFromBuyer()
+            ? $this->seller($order, 'New feedback from the buyer', $message)
+            : $this->buyer($order, 'New feedback from the seller', $message);
     }
 
     private function buyer(Order $order, string $title, string $message): void

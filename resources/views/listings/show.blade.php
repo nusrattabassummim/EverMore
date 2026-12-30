@@ -124,6 +124,10 @@
                                 <a href="{{ route('sellers.show', $listing->seller) }}" class="font-semibold text-emerald-700 hover:text-emerald-800">{{ $listing->seller->name }}</a>
                             </div>
                             <div class="mt-2 flex items-center justify-between">
+                                <span class="text-gray-500">Seller rating</span>
+                                <span class="font-medium text-gray-700">{{ $sellerRating ? "★ {$sellerRating} out of 5" : 'No reviews yet' }}</span>
+                            </div>
+                            <div class="mt-2 flex items-center justify-between">
                                 <span class="text-gray-500">Posted</span>
                                 <span class="font-medium text-gray-700">{{ $listing->created_at->diffForHumans() }}</span>
                             </div>

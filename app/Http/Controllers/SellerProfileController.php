@@ -22,6 +22,8 @@ class SellerProfileController extends Controller
                 ->with(['category', 'images', 'latestAuction.highestBid'])
                 ->latest('id')
                 ->paginate(9),
+            'rating' => $user->sellerRating(),
+            'reviewCount' => $user->reviewsReceived()->count(),
             'completedCount' => $user->sales()->completed()->count(),
             'recentSales' => $user->sales()->completed()->latest('handed_over_at')->latest('id')->limit(5)->get(),
         ]);

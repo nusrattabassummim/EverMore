@@ -11,6 +11,7 @@ use App\Http\Controllers\MarketplaceController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SellerListingController;
@@ -31,6 +32,7 @@ Route::get('/dashboard', function () {
 Route::get('/listings/{listing}', [ListingController::class, 'show'])->name('listings.show');
 Route::get('/auctions/{auction}/status', [BidController::class, 'status'])->name('auctions.status');
 Route::get('/sellers/{user}', [SellerProfileController::class, 'show'])->name('sellers.show');
+Route::get('/sellers/{user}/reviews', [ReviewController::class, 'index'])->name('reviews.index');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -79,6 +81,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::patch('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
     Route::patch('/notifications/{notification}', [NotificationController::class, 'open'])->name('notifications.open');
+
+    Route::post('/orders/{order}/reviews', [ReviewController::class, 'store'])->name('reviews.store');
 
     Route::get('/my-seller-profile', [SellerProfileController::class, 'edit'])->name('sellers.edit');
     Route::put('/my-seller-profile', [SellerProfileController::class, 'update'])->name('sellers.update');
