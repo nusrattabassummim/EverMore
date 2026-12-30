@@ -72,7 +72,11 @@
         </div>
 
         <!-- Price -->
-        <div class="sm:col-span-2 sm:max-w-xs">
+        @php $priceValue = old('price', $isEdit ? $listing->price : ''); @endphp
+        <div
+            class="sm:col-span-2 sm:max-w-xs"
+            x-data="{ price: @js((string) $priceValue), free: @js(is_numeric($priceValue) && (float) $priceValue === 0.0) }"
+        >
             <label for="price" class="block text-sm font-medium text-gray-700">
                 Asking Price (BDT) <span class="text-red-500">*</span>
             </label>
@@ -82,7 +86,10 @@
                     type="number"
                     id="price"
                     name="price"
-                    value="{{ old('price', $isEdit ? $listing->price : '') }}"
+                    value="{{ $priceValue }}"
+                    x-model="price"
+                    :readonly="free"
+                    :class="free && 'bg-gray-100 text-gray-500'"
                     required
                     min="0"
                     max="9999999999.99"
@@ -91,7 +98,18 @@
                     class="block w-full rounded-lg border-gray-300 pl-8 shadow-sm focus:border-emerald-500 focus:ring-emerald-500 sm:text-sm"
                 />
             </div>
-            <p class="mt-1 text-xs text-gray-500">Enter 0 to list this item for free. Maximum 2 decimal places.</p>
+            <label class="mt-2 flex items-center gap-2 text-sm text-gray-700">
+                <input
+                    type="checkbox"
+                    x-model="free"
+                    @change="price = free ? '0' : ''"
+                    class="rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
+                />
+                Give this item away for free
+            </label>
+            <p class="mt-1 text-xs text-gray-500">
+                Enter 0 to list this item for free. Items up to ৳ {{ \App\Models\Listing::LOW_COST_MAX }} are shown as low-cost. Maximum 2 decimal places.
+            </p>
             <x-input-error :messages="$errors->get('price')" class="mt-1.5" />
         </div>
 

@@ -37,8 +37,10 @@ A peer-to-peer secondhand goods marketplace for buying and selling pre-owned pro
 7. Create a database named `evermore`.
 8. Configure database credentials in `.env`.
 9. Run `php artisan migrate`.
-10. Run `npm run build`.
-11. Run `php artisan serve`.
+10. Run `php artisan db:seed --class=CategorySeeder` to add the product categories.
+11. Run `php artisan storage:link` so uploaded photos are visible.
+12. Run `npm run build`.
+13. Run `php artisan serve`.
 
 Windows PowerShell users may use `npm.cmd` instead of `npm` if script execution is restricted.
 
@@ -55,7 +57,18 @@ Run `php artisan test`.
 - F1–F5 (marketplace, listings, condition disclosure, search, filters): implemented.
 - F6–F10 (pricing, bidding, auctions, orders, sales): implemented.
 - F11–F15 (availability status, courier requests, tracking, notifications, bulk listing): implemented.
-- F16–F20: pending.
+- F16–F20 (free and low-cost listings, watchlist, seller profiles, feedback, reporting and moderation): implemented.
+
+### Demo data
+
+`php artisan db:seed --class=DemoSeeder` adds sample products, an auction, orders and a report for local demonstrations.
+Accounts: `seller@demo.test`, `buyer@demo.test`, `buyer2@demo.test` and `moderator@demo.test`, all with the password `password`.
+
+### Moderators
+
+Moderators review reported listings at `/moderation`. Give an existing account this role with:
+
+`php artisan moderator:add someone@example.com`
 
 ### Courier
 

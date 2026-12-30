@@ -11,6 +11,10 @@
             <span class="rounded-full bg-emerald-100 px-3 py-0.5 text-xs font-bold uppercase tracking-wide text-emerald-800">
                 Free
             </span>
+        @elseif ($size === 'large' && $listing->isLowCost())
+            <span class="rounded-full bg-teal-100 px-3 py-0.5 text-xs font-bold uppercase tracking-wide text-teal-800">
+                Low cost
+            </span>
         @endif
     </div>
 </div>

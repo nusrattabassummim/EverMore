@@ -36,7 +36,7 @@
                     @if (auth()->id() === $listing->user_id)
                         This listing is currently <strong>{{ $listing->statusLabel() }}</strong> and is hidden from the marketplace.
                     @else
-                        This item is <strong>{{ $listing->statusLabel() }}</strong>. You can still see it because you are involved in this sale.
+                        This item is <strong>{{ $listing->statusLabel() }}</strong>. You can still see it because you are involved in this sale or you are a moderator.
                     @endif
                 </div>
             @endif
@@ -116,10 +116,20 @@
                             @include('listings.partials.auction-panel')
                         @endif
 
+                        @include('listings.partials.watch-button')
+
+                        @can('report', $listing)
+                            <a href="{{ route('reports.create', $listing) }}" class="mt-3 block text-center text-xs font-medium text-gray-500 hover:text-red-600">Report this listing</a>
+                        @endcan
+
                         <div class="mt-6 border-t border-gray-100 pt-4 text-sm text-gray-600">
                             <div class="flex items-center justify-between">
                                 <span class="text-gray-500">Seller</span>
-                                <span class="font-semibold text-gray-900">{{ $listing->seller->name }}</span>
+                                <a href="{{ route('sellers.show', $listing->seller) }}" class="font-semibold text-emerald-700 hover:text-emerald-800">{{ $listing->seller->name }}</a>
+                            </div>
+                            <div class="mt-2 flex items-center justify-between">
+                                <span class="text-gray-500">Seller rating</span>
+                                <span class="font-medium text-gray-700">{{ $sellerRating ? "★ {$sellerRating} out of 5" : 'No reviews yet' }}</span>
                             </div>
                             <div class="mt-2 flex items-center justify-between">
                                 <span class="text-gray-500">Posted</span>

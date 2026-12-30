@@ -11,7 +11,7 @@ class ListingPolicy
     /**
      * Determine whether the user can view the listing.
      * Active listings are visible to everyone; non-active listings only to their owner
-     * to the buyer who has an order for the item, and to people who bid in its auction.
+     * to the buyer who has an order for the item, to people who bid in its auction and to moderators.
      */
     public function view(?User $user, Listing $listing): bool
     {
@@ -24,8 +24,25 @@ class ListingPolicy
         }
 
         return $user->id === $listing->user_id
+            || $user->isModerator()
             || $this->hasConfirmedOrder($user, $listing)
             || $this->hasBidInAuction($user, $listing);
+    }
+
+    /**
+     * Buyers can save any listing they can see, except their own.
+     */
+    public function watch(User $user, Listing $listing): bool
+    {
+        return $user->id !== $listing->user_id && $this->view($user, $listing);
+    }
+
+    /**
+     * Anyone except the seller can report a listing they can see.
+     */
+    public function report(User $user, Listing $listing): bool
+    {
+        return $user->id !== $listing->user_id && $this->view($user, $listing);
     }
 
     /**

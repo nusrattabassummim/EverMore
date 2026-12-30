@@ -36,6 +36,10 @@
             <span class="absolute top-2.5 right-2.5 inline-flex items-center rounded-full bg-emerald-600 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white shadow-sm">
                 Free
             </span>
+        @elseif ($listing->isLowCost())
+            <span class="absolute top-2.5 right-2.5 inline-flex items-center rounded-full bg-teal-600 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-white shadow-sm">
+                Low cost
+            </span>
         @endif
     </div>
 

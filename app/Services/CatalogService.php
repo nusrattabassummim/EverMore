@@ -48,6 +48,7 @@ class CatalogService
             || $filters['brand'] !== null
             || $filters['min_price'] !== null
             || $filters['max_price'] !== null
+            || $filters['offer'] !== null
             || $filters['sort'] !== Listing::SORT_NEWEST;
 
         return [
@@ -58,6 +59,7 @@ class CatalogService
             'filterErrors' => $filterErrors,
             'activeCategory' => $activeCategory,
             'sortOptions' => Listing::SORT_OPTIONS,
+            'offerOptions' => Listing::OFFER_OPTIONS,
             'hasActiveFilters' => $hasActiveFilters,
             'isCategoryRoute' => $routeCategory !== null,
         ];

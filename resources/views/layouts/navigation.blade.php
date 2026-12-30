@@ -48,6 +48,9 @@
                 @if (is_string(request()->query('max_price')) && request()->query('max_price') !== '')
                     <input type="hidden" name="max_price" value="{{ request()->query('max_price') }}" />
                 @endif
+                @if (is_string(request()->query('offer')) && request()->query('offer') !== '')
+                    <input type="hidden" name="offer" value="{{ request()->query('offer') }}" />
+                @endif
                 @if (is_string(request()->query('sort')) && request()->query('sort') !== 'newest' && request()->query('sort') !== '')
                     <input type="hidden" name="sort" value="{{ request()->query('sort') }}" />
                 @endif
@@ -123,6 +126,20 @@
                             <x-dropdown-link :href="route('sales.index')">
                                 {{ __('My Sales') }}
                             </x-dropdown-link>
+
+                            <x-dropdown-link :href="route('watchlist.index')">
+                                {{ __('My Watchlist') }}
+                            </x-dropdown-link>
+
+                            <x-dropdown-link :href="route('sellers.show', Auth::user())">
+                                {{ __('Seller Profile') }}
+                            </x-dropdown-link>
+
+                            @can('moderate')
+                                <x-dropdown-link :href="route('moderation.index')">
+                                    {{ __('Moderation') }}
+                                </x-dropdown-link>
+                            @endcan
 
                             <x-dropdown-link :href="route('profile.edit')">
                                 {{ __('Profile') }}
@@ -217,6 +234,17 @@
                 <x-responsive-nav-link :href="route('sales.index')" :active="request()->routeIs('sales.*')">
                     {{ __('My Sales') }}
                 </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('watchlist.index')" :active="request()->routeIs('watchlist.*')">
+                    {{ __('My Watchlist') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('sellers.show', Auth::user())" :active="request()->routeIs('sellers.*')">
+                    {{ __('Seller Profile') }}
+                </x-responsive-nav-link>
+                @can('moderate')
+                    <x-responsive-nav-link :href="route('moderation.index')" :active="request()->routeIs('moderation.*')">
+                        {{ __('Moderation') }}
+                    </x-responsive-nav-link>
+                @endcan
                 <x-responsive-nav-link :href="route('notifications.index')" :active="request()->routeIs('notifications.*')">
                     {{ __('Notifications') }} ({{ $unreadCount }})
                 </x-responsive-nav-link>

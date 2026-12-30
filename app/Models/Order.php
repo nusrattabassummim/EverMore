@@ -5,9 +5,11 @@ namespace App\Models;
 use App\Observers\OrderObserver;
 use App\Support\Money;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[ObservedBy(OrderObserver::class)]
@@ -123,6 +125,29 @@ class Order extends Model
             && ! $this->shipment()->exists();
     }
 
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
+
+    /**
+     * A sale is complete once the item was handed over and, if a courier was booked
+     * through EverMore, the parcel was delivered.
+     */
+    public function scopeCompleted(Builder $query): Builder
+    {
+        return $query->where('status', self::STATUS_HANDED_OVER)
+            ->where(fn (Builder $order) => $order
+                ->whereDoesntHave('shipment')
+                ->orWhereHas('shipment', fn (Builder $shipment) => $shipment->where('status', Shipment::STATUS_DELIVERED)));
+    }
+
+    public function isCompleted(): bool
+    {
+        return $this->status === self::STATUS_HANDED_OVER
+            && ($this->shipment === null || $this->shipment->status === Shipment::STATUS_DELIVERED);
+    }
+
     public function isAuctionOrder(): bool
     {
         return $this->auction !== null;
@@ -139,7 +164,7 @@ class Order extends Model
     }
 
     /**
-     * A buyer may cancel only before the seller starts preparing the item.
+     * The buyer or seller may cancel only before the seller starts preparing the item.
      */
     public function canBeCancelled(): bool
     {

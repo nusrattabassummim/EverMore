@@ -8,13 +8,17 @@ use App\Http\Controllers\CourierIntegrationController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\ListingStatusController;
 use App\Http\Controllers\MarketplaceController;
+use App\Http\Controllers\ModerationController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SellerListingController;
+use App\Http\Controllers\SellerProfileController;
 use App\Http\Controllers\TrackingController;
+use App\Http\Controllers\WatchlistController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [MarketplaceController::class, 'index'])->name('home');
@@ -28,6 +32,8 @@ Route::get('/dashboard', function () {
 
 Route::get('/listings/{listing}', [ListingController::class, 'show'])->name('listings.show');
 Route::get('/auctions/{auction}/status', [BidController::class, 'status'])->name('auctions.status');
+Route::get('/sellers/{user}', [SellerProfileController::class, 'show'])->name('sellers.show');
+Route::get('/sellers/{user}/reviews', [ReviewController::class, 'index'])->name('reviews.index');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -51,6 +57,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/my-sales', [SaleController::class, 'index'])->name('sales.index');
     Route::get('/my-sales/{order}', [SaleController::class, 'show'])->name('sales.show');
     Route::patch('/my-sales/{order}/status', [SaleController::class, 'updateStatus'])->name('sales.update-status');
+    Route::patch('/my-sales/{order}/cancel', [SaleController::class, 'cancel'])->name('sales.cancel');
 
     Route::get('/my-listings/{listing}/auction/create', [AuctionController::class, 'create'])->name('auctions.create');
     Route::post('/my-listings/{listing}/auction', [AuctionController::class, 'store'])->name('auctions.store');
@@ -75,6 +82,24 @@ Route::middleware('auth')->group(function () {
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::patch('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
     Route::patch('/notifications/{notification}', [NotificationController::class, 'open'])->name('notifications.open');
+
+    Route::post('/orders/{order}/reviews', [ReviewController::class, 'store'])->name('reviews.store');
+
+    Route::get('/my-seller-profile', [SellerProfileController::class, 'edit'])->name('sellers.edit');
+    Route::put('/my-seller-profile', [SellerProfileController::class, 'update'])->name('sellers.update');
+
+    Route::get('/my-watchlist', [WatchlistController::class, 'index'])->name('watchlist.index');
+    Route::post('/listings/{listing}/watch', [WatchlistController::class, 'store'])->name('watchlist.store');
+    Route::delete('/listings/{listing}/watch', [WatchlistController::class, 'destroy'])->name('watchlist.destroy');
+
+    Route::get('/listings/{listing}/report', [ModerationController::class, 'create'])->name('reports.create');
+    Route::post('/listings/{listing}/report', [ModerationController::class, 'store'])->name('reports.store');
+
+    Route::middleware('can:moderate')->group(function () {
+        Route::get('/moderation', [ModerationController::class, 'index'])->name('moderation.index');
+        Route::patch('/moderation/reports/{report}', [ModerationController::class, 'decide'])->name('moderation.decide');
+        Route::patch('/moderation/listings/{listing}/restore', [ModerationController::class, 'restore'])->name('moderation.restore');
+    });
 
     Route::get('/my-bulk-listings', [BulkListingController::class, 'create'])->name('bulk.create');
     Route::post('/my-bulk-listings', [BulkListingController::class, 'store'])->name('bulk.store');

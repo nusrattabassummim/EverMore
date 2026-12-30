@@ -74,10 +74,26 @@
                             </button>
                         </form>
                     @endif
+
+                    @if ($order->canBeCancelled())
+                        <form
+                            method="POST"
+                            action="{{ route('sales.cancel', $order) }}"
+                            class="mt-3"
+                            onsubmit="return confirm('Cancel this sale? The buyer will lose the order.');"
+                        >
+                            @csrf
+                            @method('PATCH')
+                            <button type="submit" class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 transition">
+                                Cancel sale
+                            </button>
+                        </form>
+                    @endif
                 </section>
             </div>
 
             @include('shipments.partials.panel')
+            @include('reviews.partials.panel')
         </div>
     </div>
 </x-app-layout>

@@ -38,6 +38,8 @@ class ListingController extends Controller
         return view('listings.show', [
             'listing' => $listing,
             'viewerOrder' => $viewerOrder,
+            'sellerRating' => $listing->seller->sellerRating(),
+            'isSaved' => $request->user()?->watchlistItems()->where('listing_id', $listing->id)->exists() ?? false,
             'auction' => $auction,
             'auctionState' => $auction ? $this->bidService->snapshot($auction, $request->user()) : null,
         ]);

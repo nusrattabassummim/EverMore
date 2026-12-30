@@ -34,11 +34,27 @@ class OrderPolicy
     }
 
     /**
+     * A seller can end a confirmed sale, for example when the buyer stops replying.
+     */
+    public function cancelSale(User $user, Order $order): bool
+    {
+        return $this->viewSale($user, $order);
+    }
+
+    /**
      * Delivery progress is shared by the buyer and the seller of a confirmed order.
      */
     public function track(User $user, Order $order): bool
     {
         return $this->view($user, $order) || $this->viewSale($user, $order);
+    }
+
+    /**
+     * The buyer and the seller may review each other once the transaction is complete.
+     */
+    public function review(User $user, Order $order): bool
+    {
+        return $order->isCompleted() && $this->track($user, $order);
     }
 
     public function updateFulfilment(User $user, Order $order): bool
