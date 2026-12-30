@@ -116,6 +116,8 @@
                             @include('listings.partials.auction-panel')
                         @endif
 
+                        @include('listings.partials.watch-button')
+
                         <div class="mt-6 border-t border-gray-100 pt-4 text-sm text-gray-600">
                             <div class="flex items-center justify-between">
                                 <span class="text-gray-500">Seller</span>

@@ -15,6 +15,7 @@ use App\Http\Controllers\SaleController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SellerListingController;
 use App\Http\Controllers\TrackingController;
+use App\Http\Controllers\WatchlistController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [MarketplaceController::class, 'index'])->name('home');
@@ -76,6 +77,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::patch('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
     Route::patch('/notifications/{notification}', [NotificationController::class, 'open'])->name('notifications.open');
+
+    Route::get('/my-watchlist', [WatchlistController::class, 'index'])->name('watchlist.index');
+    Route::post('/listings/{listing}/watch', [WatchlistController::class, 'store'])->name('watchlist.store');
+    Route::delete('/listings/{listing}/watch', [WatchlistController::class, 'destroy'])->name('watchlist.destroy');
 
     Route::get('/my-bulk-listings', [BulkListingController::class, 'create'])->name('bulk.create');
     Route::post('/my-bulk-listings', [BulkListingController::class, 'store'])->name('bulk.store');

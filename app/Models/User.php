@@ -74,6 +74,14 @@ class User extends Authenticatable
     }
 
     /**
+     * Listings this user saved to look at again.
+     */
+    public function watchlistItems(): HasMany
+    {
+        return $this->hasMany(WatchlistItem::class);
+    }
+
+    /**
      * Name shown in public bid history, e.g. "Nusrat Mim" becomes "N***m".
      */
     public function maskedName(): string

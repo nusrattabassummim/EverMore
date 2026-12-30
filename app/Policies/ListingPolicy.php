@@ -29,6 +29,14 @@ class ListingPolicy
     }
 
     /**
+     * Buyers can save any listing they can see, except their own.
+     */
+    public function watch(User $user, Listing $listing): bool
+    {
+        return $user->id !== $listing->user_id && $this->view($user, $listing);
+    }
+
+    /**
      * Determine whether the user can create listings.
      */
     public function create(User $user): bool

@@ -127,6 +127,10 @@
                                 {{ __('My Sales') }}
                             </x-dropdown-link>
 
+                            <x-dropdown-link :href="route('watchlist.index')">
+                                {{ __('My Watchlist') }}
+                            </x-dropdown-link>
+
                             <x-dropdown-link :href="route('profile.edit')">
                                 {{ __('Profile') }}
                             </x-dropdown-link>
@@ -219,6 +223,9 @@
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('sales.index')" :active="request()->routeIs('sales.*')">
                     {{ __('My Sales') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('watchlist.index')" :active="request()->routeIs('watchlist.*')">
+                    {{ __('My Watchlist') }}
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('notifications.index')" :active="request()->routeIs('notifications.*')">
                     {{ __('Notifications') }} ({{ $unreadCount }})
