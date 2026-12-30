@@ -135,6 +135,12 @@
                                 {{ __('Seller Profile') }}
                             </x-dropdown-link>
 
+                            @can('moderate')
+                                <x-dropdown-link :href="route('moderation.index')">
+                                    {{ __('Moderation') }}
+                                </x-dropdown-link>
+                            @endcan
+
                             <x-dropdown-link :href="route('profile.edit')">
                                 {{ __('Profile') }}
                             </x-dropdown-link>
@@ -234,6 +240,11 @@
                 <x-responsive-nav-link :href="route('sellers.show', Auth::user())" :active="request()->routeIs('sellers.*')">
                     {{ __('Seller Profile') }}
                 </x-responsive-nav-link>
+                @can('moderate')
+                    <x-responsive-nav-link :href="route('moderation.index')" :active="request()->routeIs('moderation.*')">
+                        {{ __('Moderation') }}
+                    </x-responsive-nav-link>
+                @endcan
                 <x-responsive-nav-link :href="route('notifications.index')" :active="request()->routeIs('notifications.*')">
                     {{ __('Notifications') }} ({{ $unreadCount }})
                 </x-responsive-nav-link>

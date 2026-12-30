@@ -57,7 +57,13 @@ Run `php artisan test`.
 - F1–F5 (marketplace, listings, condition disclosure, search, filters): implemented.
 - F6–F10 (pricing, bidding, auctions, orders, sales): implemented.
 - F11–F15 (availability status, courier requests, tracking, notifications, bulk listing): implemented.
-- F16–F20: pending.
+- F16–F20 (free and low-cost listings, watchlist, seller profiles, feedback, reporting and moderation): implemented.
+
+### Moderators
+
+Moderators review reported listings at `/moderation`. Give an existing account this role with:
+
+`php artisan moderator:add someone@example.com`
 
 ### Courier
 

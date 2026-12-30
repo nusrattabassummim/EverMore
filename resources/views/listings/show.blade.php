@@ -36,7 +36,7 @@
                     @if (auth()->id() === $listing->user_id)
                         This listing is currently <strong>{{ $listing->statusLabel() }}</strong> and is hidden from the marketplace.
                     @else
-                        This item is <strong>{{ $listing->statusLabel() }}</strong>. You can still see it because you are involved in this sale.
+                        This item is <strong>{{ $listing->statusLabel() }}</strong>. You can still see it because you are involved in this sale or you are a moderator.
                     @endif
                 </div>
             @endif
@@ -117,6 +117,10 @@
                         @endif
 
                         @include('listings.partials.watch-button')
+
+                        @can('report', $listing)
+                            <a href="{{ route('reports.create', $listing) }}" class="mt-3 block text-center text-xs font-medium text-gray-500 hover:text-red-600">Report this listing</a>
+                        @endcan
 
                         <div class="mt-6 border-t border-gray-100 pt-4 text-sm text-gray-600">
                             <div class="flex items-center justify-between">

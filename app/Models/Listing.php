@@ -25,6 +25,11 @@ class Listing extends Model
     public const STATUS_UNAVAILABLE = 'unavailable';
     public const STATUS_WITHDRAWN = 'withdrawn';
 
+    /**
+     * Hidden by a moderator. The seller cannot change or publish it.
+     */
+    public const STATUS_REMOVED = 'removed';
+
     public const STATUS_LABELS = [
         self::STATUS_ACTIVE => 'Active',
         self::STATUS_INACTIVE => 'Inactive',
@@ -32,6 +37,7 @@ class Listing extends Model
         self::STATUS_WITHDRAWN => 'Withdrawn',
         self::STATUS_RESERVED => 'Reserved',
         self::STATUS_SOLD => 'Sold',
+        self::STATUS_REMOVED => 'Removed by moderator',
     ];
 
     /**
@@ -208,13 +214,18 @@ class Listing extends Model
         return $this->status === self::STATUS_SOLD;
     }
 
+    public function isRemoved(): bool
+    {
+        return $this->status === self::STATUS_REMOVED;
+    }
+
     /**
      * The seller may only change a listing (including its price) while it is not reserved,
-     * sold or in an open auction.
+     * sold, removed by a moderator or in an open auction.
      */
     public function isEditable(): bool
     {
-        return ! $this->isReserved() && ! $this->isSold() && ! $this->hasOpenAuction();
+        return ! $this->isReserved() && ! $this->isSold() && ! $this->isRemoved() && ! $this->hasOpenAuction();
     }
 
     /**

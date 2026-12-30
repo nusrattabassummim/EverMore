@@ -14,8 +14,10 @@ use Throwable;
  */
 class AuctionService
 {
-    public function __construct(private readonly OrderService $orderService)
-    {
+    public function __construct(
+        private readonly OrderService $orderService,
+        private readonly NotificationService $notifications,
+    ) {
     }
 
     /**
@@ -98,6 +100,24 @@ class AuctionService
 
             $listing->returnToSeller($auction->original_price);
         }, 3);
+    }
+
+    /**
+     * Stop an open auction, even with bids, because a moderator is removing the item.
+     * Call this only while the listing is locked.
+     */
+    public function stopForModeration(Listing $listing): void
+    {
+        $auction = Auction::query()->lockForUpdate()->findOrFail($listing->latestAuction->id);
+
+        $auction->update([
+            'status' => Auction::STATUS_CANCELLED,
+            'closed_at' => now(),
+        ]);
+
+        $listing->returnToSeller($auction->original_price);
+
+        $this->notifications->auctionStopped($listing, $auction);
     }
 
     /**

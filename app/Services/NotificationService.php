@@ -2,14 +2,19 @@
 
 namespace App\Services;
 
+use App\Models\Auction;
 use App\Models\DeliveryEvent;
+use App\Models\Listing;
+use App\Models\ListingReport;
+use App\Models\ModerationAction;
 use App\Models\Order;
 use App\Models\Review;
 use App\Models\Shipment;
+use App\Models\User;
 use App\Notifications\MarketplaceNotification;
 
 /**
- * Decides who is told about which order and delivery events.
+ * Decides who is told about which order, delivery, feedback and moderation events.
  */
 class NotificationService
 {
@@ -68,6 +73,44 @@ class NotificationService
         $review->isFromBuyer()
             ? $this->seller($order, 'New feedback from the buyer', $message)
             : $this->buyer($order, 'New feedback from the seller', $message);
+    }
+
+    /**
+     * Tell the seller what a moderator decided about their listing.
+     */
+    public function listingModerated(Listing $listing, string $action, ?string $note): void
+    {
+        [$title, $message] = match ($action) {
+            ModerationAction::REMOVE => ['Listing removed by a moderator', "\"{$listing->title}\": {$note}"],
+            ModerationAction::RESTORE => ['Listing restored', "\"{$listing->title}\" is yours to publish again."],
+            default => ['Warning from a moderator', "\"{$listing->title}\": {$note}"],
+        };
+
+        $listing->seller->notify(new MarketplaceNotification($title, $message, route('seller.listings.index')));
+    }
+
+    /**
+     * Tell the reporter their report was looked at, without sharing the moderator's note.
+     */
+    public function reportReviewed(ListingReport $report, Listing $listing): void
+    {
+        $url = $listing->isActive() ? route('listings.show', $listing) : route('catalog.index');
+
+        $report->reporter?->notify(new MarketplaceNotification(
+            'Your report was reviewed',
+            "A moderator has reviewed your report about \"{$listing->title}\". Thank you.",
+            $url
+        ));
+    }
+
+    public function auctionStopped(Listing $listing, Auction $auction): void
+    {
+        $message = "\"{$listing->title}\" was removed by a moderator. Your bid no longer counts.";
+
+        User::query()
+            ->whereIn('id', $auction->bids()->reorder()->select('user_id'))
+            ->get()
+            ->each(fn (User $bidder) => $bidder->notify(new MarketplaceNotification('Auction stopped', $message, route('catalog.index'))));
     }
 
     private function buyer(Order $order, string $title, string $message): void

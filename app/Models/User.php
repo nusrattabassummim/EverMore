@@ -46,6 +46,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_moderator' => 'boolean',
         ];
     }
     public function listings(): HasMany
@@ -80,6 +81,14 @@ class User extends Authenticatable
     public function watchlistItems(): HasMany
     {
         return $this->hasMany(WatchlistItem::class);
+    }
+
+    /**
+     * Not mass assignable: only the moderator:add command can grant this role.
+     */
+    public function isModerator(): bool
+    {
+        return $this->is_moderator === true;
     }
 
     public function sellerProfile(): HasOne

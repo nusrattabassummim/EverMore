@@ -8,6 +8,7 @@ use App\Http\Controllers\CourierIntegrationController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\ListingStatusController;
 use App\Http\Controllers\MarketplaceController;
+use App\Http\Controllers\ModerationController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProfileController;
@@ -90,6 +91,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/my-watchlist', [WatchlistController::class, 'index'])->name('watchlist.index');
     Route::post('/listings/{listing}/watch', [WatchlistController::class, 'store'])->name('watchlist.store');
     Route::delete('/listings/{listing}/watch', [WatchlistController::class, 'destroy'])->name('watchlist.destroy');
+
+    Route::get('/listings/{listing}/report', [ModerationController::class, 'create'])->name('reports.create');
+    Route::post('/listings/{listing}/report', [ModerationController::class, 'store'])->name('reports.store');
+
+    Route::middleware('can:moderate')->group(function () {
+        Route::get('/moderation', [ModerationController::class, 'index'])->name('moderation.index');
+        Route::patch('/moderation/reports/{report}', [ModerationController::class, 'decide'])->name('moderation.decide');
+        Route::patch('/moderation/listings/{listing}/restore', [ModerationController::class, 'restore'])->name('moderation.restore');
+    });
 
     Route::get('/my-bulk-listings', [BulkListingController::class, 'create'])->name('bulk.create');
     Route::post('/my-bulk-listings', [BulkListingController::class, 'store'])->name('bulk.store');
