@@ -34,11 +34,11 @@ class OrderPolicy
     }
 
     /**
-     * A seller can end a confirmed sale, for example when the buyer stops replying.
+     * Delivery progress is shared by the buyer and the seller of a confirmed order.
      */
-    public function cancelSale(User $user, Order $order): bool
+    public function track(User $user, Order $order): bool
     {
-        return $this->viewSale($user, $order);
+        return $this->view($user, $order) || $this->viewSale($user, $order);
     }
 
     public function updateFulfilment(User $user, Order $order): bool

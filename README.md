@@ -37,10 +37,8 @@ A peer-to-peer secondhand goods marketplace for buying and selling pre-owned pro
 7. Create a database named `evermore`.
 8. Configure database credentials in `.env`.
 9. Run `php artisan migrate`.
-10. Run `php artisan db:seed --class=CategorySeeder` to add the product categories.
-11. Run `php artisan storage:link` so uploaded photos are visible.
-12. Run `npm run build`.
-13. Run `php artisan serve`.
+10. Run `npm run build`.
+11. Run `php artisan serve`.
 
 Windows PowerShell users may use `npm.cmd` instead of `npm` if script execution is restricted.
 
@@ -56,7 +54,14 @@ Run `php artisan test`.
 
 - F1–F5 (marketplace, listings, condition disclosure, search, filters): implemented.
 - F6–F10 (pricing, bidding, auctions, orders, sales): implemented.
-- F11–F20: pending.
+- F11–F15 (availability status, courier requests, tracking, notifications, bulk listing): implemented.
+- F16–F20: pending.
+
+### Courier
+
+No real courier API is connected. "Demo Courier" is simulated; "Other courier" takes a reference typed by the seller.
+A courier can push updates to `POST /courier/webhook/{code}` with the header `X-Courier-Token`
+(set `COURIER_WEBHOOK_SECRET` in `.env`) and the fields `reference`, `status` and optional `note`.
 
 ### Auctions
 

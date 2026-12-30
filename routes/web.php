@@ -2,14 +2,19 @@
 
 use App\Http\Controllers\AuctionController;
 use App\Http\Controllers\BidController;
+use App\Http\Controllers\BulkListingController;
 use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\CourierIntegrationController;
 use App\Http\Controllers\ListingController;
+use App\Http\Controllers\ListingStatusController;
 use App\Http\Controllers\MarketplaceController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SellerListingController;
+use App\Http\Controllers\TrackingController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [MarketplaceController::class, 'index'])->name('home');
@@ -46,7 +51,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/my-sales', [SaleController::class, 'index'])->name('sales.index');
     Route::get('/my-sales/{order}', [SaleController::class, 'show'])->name('sales.show');
     Route::patch('/my-sales/{order}/status', [SaleController::class, 'updateStatus'])->name('sales.update-status');
-    Route::patch('/my-sales/{order}/cancel', [SaleController::class, 'cancel'])->name('sales.cancel');
 
     Route::get('/my-listings/{listing}/auction/create', [AuctionController::class, 'create'])->name('auctions.create');
     Route::post('/my-listings/{listing}/auction', [AuctionController::class, 'store'])->name('auctions.store');
@@ -56,6 +60,29 @@ Route::middleware('auth')->group(function () {
     Route::patch('/my-auctions/{auction}/release-winner', [AuctionController::class, 'releaseWinner'])->name('auctions.release-winner');
 
     Route::post('/auctions/{auction}/bids', [BidController::class, 'store'])->name('bids.store');
+
+    Route::patch('/my-listings/{listing}/status', [ListingStatusController::class, 'update'])->name('seller.listings.status');
+
+    Route::patch('/orders/{order}/delivery-details', [CourierIntegrationController::class, 'updateDeliveryDetails'])->name('orders.delivery-details');
+    Route::get('/my-sales/{order}/shipment', [CourierIntegrationController::class, 'create'])->name('shipments.create');
+    Route::post('/my-sales/{order}/shipment', [CourierIntegrationController::class, 'store'])->name('shipments.store');
+
+    Route::get('/orders/{order}/tracking', [TrackingController::class, 'show'])->name('tracking.show');
+    Route::post('/orders/{order}/tracking', [TrackingController::class, 'update'])->name('tracking.update');
+    Route::post('/orders/{order}/tracking/received', [TrackingController::class, 'confirmReceipt'])->name('tracking.received');
+    Route::post('/orders/{order}/tracking/refresh', [TrackingController::class, 'refresh'])->name('tracking.refresh');
+
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::patch('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::patch('/notifications/{notification}', [NotificationController::class, 'open'])->name('notifications.open');
+
+    Route::get('/my-bulk-listings', [BulkListingController::class, 'create'])->name('bulk.create');
+    Route::post('/my-bulk-listings', [BulkListingController::class, 'store'])->name('bulk.store');
+    Route::get('/my-bulk-listings/{batch}', [BulkListingController::class, 'show'])->name('bulk.show');
+    Route::patch('/my-bulk-listings/{batch}/visibility', [BulkListingController::class, 'visibility'])->name('bulk.visibility');
 });
+
+// Called by the courier service, not by a browser. Protected by a shared token.
+Route::post('/courier/webhook/{provider:code}', [TrackingController::class, 'webhook'])->name('courier.webhook');
 
 require __DIR__.'/auth.php';

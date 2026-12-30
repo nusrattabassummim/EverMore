@@ -9,6 +9,7 @@
                     Manage your secondhand products, pricing, condition disclosures, and availability.
                 </p>
             </div>
+            <a href="{{ route('bulk.create') }}" class="text-sm font-semibold text-emerald-700 sm:ms-auto">Bulk listing</a>
             <a
                 href="{{ route('seller.listings.create') }}"
                 class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 transition"
@@ -36,7 +37,7 @@
                     <p class="mt-1.5 text-2xl font-bold text-emerald-700">{{ $activeCount }}</p>
                 </div>
                 <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-                    <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Inactive</p>
+                    <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Not for sale</p>
                     <p class="mt-1.5 text-2xl font-bold text-gray-700">{{ $inactiveCount }}</p>
                 </div>
                 <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
@@ -139,6 +140,8 @@
                                             Edit
                                         </a>
                                     @endcan
+
+                                    @include('seller.listings.partials.availability')
 
                                     @can('startAuction', $listing)
                                         <a

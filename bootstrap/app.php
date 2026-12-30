@@ -15,6 +15,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(prepend: [
             CloseEndedAuctions::class,
         ]);
+
+        // The courier has no browser session; CourierWebhookRequest checks its token.
+        $middleware->validateCsrfTokens(except: ['courier/webhook/*']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

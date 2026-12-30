@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Observers\ListingObserver;
 use App\Support\Money;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
+#[ObservedBy(ListingObserver::class)]
 class Listing extends Model
 {
     use HasFactory;
@@ -18,6 +21,28 @@ class Listing extends Model
     public const STATUS_INACTIVE = 'inactive';
     public const STATUS_RESERVED = 'reserved';
     public const STATUS_SOLD = 'sold';
+
+    public const STATUS_UNAVAILABLE = 'unavailable';
+    public const STATUS_WITHDRAWN = 'withdrawn';
+
+    public const STATUS_LABELS = [
+        self::STATUS_ACTIVE => 'Active',
+        self::STATUS_INACTIVE => 'Inactive',
+        self::STATUS_UNAVAILABLE => 'Temporarily unavailable',
+        self::STATUS_WITHDRAWN => 'Withdrawn',
+        self::STATUS_RESERVED => 'Reserved',
+        self::STATUS_SOLD => 'Sold',
+    ];
+
+    /**
+     * Status changes a seller may make by hand. Reserved is set only by orders and auctions.
+     */
+    public const SELLER_TRANSITIONS = [
+        self::STATUS_ACTIVE => [self::STATUS_UNAVAILABLE, self::STATUS_WITHDRAWN, self::STATUS_SOLD],
+        self::STATUS_INACTIVE => [self::STATUS_UNAVAILABLE, self::STATUS_WITHDRAWN, self::STATUS_SOLD],
+        self::STATUS_UNAVAILABLE => [self::STATUS_ACTIVE, self::STATUS_WITHDRAWN, self::STATUS_SOLD],
+        self::STATUS_WITHDRAWN => [self::STATUS_ACTIVE],
+    ];
 
     public const SALE_FIXED = 'fixed';
     public const SALE_AUCTION = 'auction';
@@ -89,6 +114,11 @@ class Listing extends Model
         return $this->belongsTo(Category::class);
     }
 
+    public function batch(): BelongsTo
+    {
+        return $this->belongsTo(ListingBatch::class, 'listing_batch_id');
+    }
+
     public function images(): HasMany
     {
         return $this->hasMany(ListingImage::class)
@@ -133,15 +163,13 @@ class Listing extends Model
 
     /**
      * After an unsuccessful auction the item goes back to the seller, hidden and fixed-price.
-     * The asking price from before the auction is restored, so the low starting bid never
-     * becomes a buy-now price by accident.
+     * It stays hidden so the low starting bid never becomes a buy-now price by accident.
      */
-    public function returnToSeller(?string $askingPrice): void
+    public function returnToSeller(): void
     {
         $this->update([
             'status' => self::STATUS_INACTIVE,
             'sale_type' => self::SALE_FIXED,
-            'price' => $askingPrice ?? $this->price,
         ]);
     }
 
@@ -222,13 +250,22 @@ class Listing extends Model
 
     public function statusLabel(): string
     {
-        return match ($this->status) {
-            self::STATUS_ACTIVE => 'Active',
-            self::STATUS_INACTIVE => 'Inactive',
-            self::STATUS_RESERVED => 'Reserved',
-            self::STATUS_SOLD => 'Sold',
-            default => ucfirst(str_replace('_', ' ', (string) $this->status)),
-        };
+        return self::STATUS_LABELS[$this->status] ?? ucfirst(str_replace('_', ' ', (string) $this->status));
+    }
+
+    public function statusChanges(): HasMany
+    {
+        return $this->hasMany(ListingStatusChange::class)->orderByDesc('id');
+    }
+
+    /**
+     * Statuses the seller can choose right now. An open auction locks the listing.
+     *
+     * @return array<int, string>
+     */
+    public function sellerStatusChoices(): array
+    {
+        return $this->hasOpenAuction() ? [] : (self::SELLER_TRANSITIONS[$this->status] ?? []);
     }
 
     /**
@@ -255,8 +292,8 @@ class Listing extends Model
             return $query;
         }
 
-        // '!' is the escape character because MariaDB and SQLite read a backslash differently.
-        $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $term);
+        // '!' as the escape character works on both MariaDB and SQLite; a backslash does not.
+        $escaped = strtr($term, ['!' => '!!', '%' => '!%', '_' => '!_']);
         $pattern = '%'.$escaped.'%';
 
         return $query->where(function (Builder $subQuery) use ($pattern): void {

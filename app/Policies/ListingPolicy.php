@@ -55,6 +55,14 @@ class ListingPolicy
     }
 
     /**
+     * Only the owner can change availability.
+     */
+    public function changeStatus(User $user, Listing $listing): bool
+    {
+        return $user->id === $listing->user_id;
+    }
+
+    /**
      * Determine whether the user can sell the listing by auction.
      */
     public function startAuction(User $user, Listing $listing): bool

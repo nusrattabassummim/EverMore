@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Observers\OrderObserver;
 use App\Support\Money;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
+#[ObservedBy(OrderObserver::class)]
 class Order extends Model
 {
     use HasFactory;
@@ -62,6 +65,9 @@ class Order extends Model
         'ready_at',
         'handed_over_at',
         'cancelled_at',
+        'delivery_name',
+        'delivery_phone',
+        'delivery_address',
     ];
 
     protected $casts = [
@@ -96,6 +102,27 @@ class Order extends Model
         return $this->hasOne(Auction::class);
     }
 
+    public function shipment(): HasOne
+    {
+        return $this->hasOne(Shipment::class);
+    }
+
+    /**
+     * The buyer may change the address until a courier has been booked.
+     */
+    public function canEditDeliveryDetails(): bool
+    {
+        return in_array($this->status, [self::STATUS_CONFIRMED, self::STATUS_PREPARING, self::STATUS_READY], true)
+            && ! $this->shipment()->exists();
+    }
+
+    public function canRequestShipment(): bool
+    {
+        return $this->status === self::STATUS_READY
+            && $this->delivery_address !== null
+            && ! $this->shipment()->exists();
+    }
+
     public function isAuctionOrder(): bool
     {
         return $this->auction !== null;
@@ -112,7 +139,7 @@ class Order extends Model
     }
 
     /**
-     * The buyer or seller may cancel only before the seller starts preparing the item.
+     * A buyer may cancel only before the seller starts preparing the item.
      */
     public function canBeCancelled(): bool
     {

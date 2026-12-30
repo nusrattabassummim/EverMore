@@ -88,6 +88,12 @@
                 </a>
 
                 @auth
+                    <a href="{{ route('notifications.index') }}" class="rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
+                        Alerts
+                        @if ($unreadCount > 0)
+                            <span class="ms-1 rounded-full bg-emerald-600 px-1.5 text-xs font-bold text-white">{{ $unreadCount }}</span>
+                        @endif
+                    </a>
                     <x-dropdown align="right" width="48">
                         <x-slot name="trigger">
                             <button class="inline-flex items-center px-3 py-2 border border-gray-200 text-sm leading-4 font-medium rounded-lg text-gray-700 bg-white hover:bg-gray-50 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-1 transition">
@@ -210,6 +216,9 @@
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('sales.index')" :active="request()->routeIs('sales.*')">
                     {{ __('My Sales') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('notifications.index')" :active="request()->routeIs('notifications.*')">
+                    {{ __('Notifications') }} ({{ $unreadCount }})
                 </x-responsive-nav-link>
             @endauth
         </div>

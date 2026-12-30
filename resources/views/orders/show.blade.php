@@ -83,6 +83,9 @@
                     <x-order-progress :order="$order" class="mt-4" />
                 </section>
             </div>
+
+            @include('shipments.partials.delivery-details')
+            @include('shipments.partials.panel')
         </div>
     </div>
 </x-app-layout>

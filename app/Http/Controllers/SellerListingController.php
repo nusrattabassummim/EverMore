@@ -33,7 +33,7 @@ class SellerListingController extends Controller
 
         $totalCount = $request->user()->listings()->count();
         $activeCount = $request->user()->listings()->where('status', Listing::STATUS_ACTIVE)->count();
-        $inactiveCount = $request->user()->listings()->where('status', Listing::STATUS_INACTIVE)->count();
+        $inactiveCount = $request->user()->listings()->whereIn('status', [Listing::STATUS_INACTIVE, Listing::STATUS_UNAVAILABLE, Listing::STATUS_WITHDRAWN])->count();
         $soldCount = $request->user()->listings()->whereIn('status', [Listing::STATUS_RESERVED, Listing::STATUS_SOLD])->count();
 
         return view('seller.listings.index', [
