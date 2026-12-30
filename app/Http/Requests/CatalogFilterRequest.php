@@ -39,6 +39,7 @@ class CatalogFilterRequest extends FormRequest
      *         brand: string|null,
      *         min_price: string|null,
      *         max_price: string|null,
+     *         offer: string|null,
      *         sort: string
      *     },
      *     errors: array<int, string>,
@@ -119,6 +120,10 @@ class CatalogFilterRequest extends FormRequest
             $sort = $rawSort;
         }
 
+        // 6. Free or low-cost items (strict allowlist; anything else means no filter)
+        $rawOffer = $this->query('offer');
+        $offer = is_string($rawOffer) && array_key_exists($rawOffer, Listing::OFFER_OPTIONS) ? $rawOffer : null;
+
         return [
             'filters' => [
                 'q' => $q,
@@ -126,6 +131,7 @@ class CatalogFilterRequest extends FormRequest
                 'brand' => $brand,
                 'min_price' => $minPrice,
                 'max_price' => $maxPrice,
+                'offer' => $offer,
                 'sort' => $sort,
             ],
             'errors' => $errors,

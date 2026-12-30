@@ -48,6 +48,9 @@
                 @if (is_string(request()->query('max_price')) && request()->query('max_price') !== '')
                     <input type="hidden" name="max_price" value="{{ request()->query('max_price') }}" />
                 @endif
+                @if (is_string(request()->query('offer')) && request()->query('offer') !== '')
+                    <input type="hidden" name="offer" value="{{ request()->query('offer') }}" />
+                @endif
                 @if (is_string(request()->query('sort')) && request()->query('sort') !== 'newest' && request()->query('sort') !== '')
                     <input type="hidden" name="sort" value="{{ request()->query('sort') }}" />
                 @endif

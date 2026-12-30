@@ -47,6 +47,19 @@ class Listing extends Model
     public const SALE_FIXED = 'fixed';
     public const SALE_AUCTION = 'auction';
 
+    /**
+     * A fixed-price item up to this many Taka counts as low-cost.
+     */
+    public const LOW_COST_MAX = 200;
+
+    public const OFFER_FREE = 'free';
+    public const OFFER_LOW_COST = 'low_cost';
+
+    public const OFFER_OPTIONS = [
+        self::OFFER_FREE => 'Free items',
+        self::OFFER_LOW_COST => 'Low-cost items (up to ৳ '.self::LOW_COST_MAX.')',
+    ];
+
     public const SORT_NEWEST = 'newest';
     public const SORT_LOWEST_PRICE = 'lowest_price';
 
@@ -223,6 +236,14 @@ class Listing extends Model
         return (float) $this->price === 0.0;
     }
 
+    /**
+     * Auctions are never low-cost, because their final price is not known yet.
+     */
+    public function isLowCost(): bool
+    {
+        return ! $this->isFree() && ! $this->isAuction() && (float) $this->price <= self::LOW_COST_MAX;
+    }
+
     public function formattedPrice(): string
     {
         return $this->isAuction() && $this->latestAuction !== null
@@ -306,7 +327,7 @@ class Listing extends Model
     }
 
     /**
-     * Scope a query to apply catalog filters (category slug, brand, min/max price).
+     * Scope a query to apply catalog filters (category slug, brand, min/max price, free or low-cost).
      *
      * @param  array<string, mixed>  $filters
      */
@@ -332,6 +353,15 @@ class Listing extends Model
         $maxPrice = $filters['max_price'] ?? null;
         if ($maxPrice !== null && $maxPrice !== '') {
             $query->where('price', '<=', (float) $maxPrice);
+        }
+
+        $offer = $filters['offer'] ?? null;
+        if ($offer === self::OFFER_FREE) {
+            $query->where('sale_type', self::SALE_FIXED)->where('price', 0);
+        } elseif ($offer === self::OFFER_LOW_COST) {
+            $query->where('sale_type', self::SALE_FIXED)
+                ->where('price', '>', 0)
+                ->where('price', '<=', self::LOW_COST_MAX);
         }
 
         return $query;

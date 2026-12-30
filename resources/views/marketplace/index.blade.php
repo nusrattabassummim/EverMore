@@ -13,6 +13,10 @@
                     <p class="mt-2 text-sm text-emerald-50 sm:text-base">
                         Discover affordable pre-owned products from local sellers.
                     </p>
+                    <div class="mt-4 flex flex-wrap gap-2 text-sm font-semibold">
+                        <a href="{{ route('catalog.index', ['offer' => 'free']) }}" class="rounded-lg bg-white px-4 py-2 text-emerald-700 hover:bg-emerald-50 transition">Free items</a>
+                        <a href="{{ route('catalog.index', ['offer' => 'low_cost']) }}" class="rounded-lg bg-white/15 px-4 py-2 text-white hover:bg-white/25 transition">Low-cost items</a>
+                    </div>
                 </div>
             </div>
         </section>
@@ -22,6 +26,8 @@
                 <h1 class="text-xl font-bold tracking-tight text-gray-900 sm:text-2xl">
                     @if ($activeCategory)
                         {{ $activeCategory->name }}
+                    @elseif ($filters['offer'] !== null && $filters['q'] === '')
+                        {{ $offerOptions[$filters['offer']] }}
                     @elseif ($filters['q'] !== '')
                         Search results for &ldquo;{{ $filters['q'] }}&rdquo;
                     @else
@@ -41,7 +47,7 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex gap-2 overflow-x-auto py-3">
                     <a
-                        href="{{ route('catalog.index', array_filter(['q' => $filters['q'] ?: null, 'brand' => $filters['brand'], 'min_price' => $filters['min_price'], 'max_price' => $filters['max_price'], 'sort' => $filters['sort'] !== 'newest' ? $filters['sort'] : null], fn ($v) => $v !== null && $v !== '')) }}"
+                        href="{{ route('catalog.index', array_filter(['q' => $filters['q'] ?: null, 'brand' => $filters['brand'], 'min_price' => $filters['min_price'], 'max_price' => $filters['max_price'], 'offer' => $filters['offer'], 'sort' => $filters['sort'] !== 'newest' ? $filters['sort'] : null], fn ($v) => $v !== null && $v !== '')) }}"
                         class="shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition {{ $activeCategory === null ? 'bg-emerald-600 text-white shadow-sm' : 'bg-gray-100 text-gray-700 hover:bg-emerald-50 hover:text-emerald-700' }}"
                     >
                         All Categories
@@ -54,6 +60,7 @@
                                 'brand' => $filters['brand'],
                                 'min_price' => $filters['min_price'],
                                 'max_price' => $filters['max_price'],
+                                'offer' => $filters['offer'],
                                 'sort' => $filters['sort'] !== 'newest' ? $filters['sort'] : null,
                             ], fn ($v) => $v !== null && $v !== '');
                         @endphp
@@ -200,6 +207,25 @@
                                 </div>
                             </div>
 
+                            <!-- Free or Low-Cost Filter (F16) -->
+                            <div>
+                                <label for="filter-offer" class="block text-xs font-semibold uppercase tracking-wide text-gray-500">
+                                    Free &amp; Low-Cost
+                                </label>
+                                <select
+                                    id="filter-offer"
+                                    name="offer"
+                                    class="mt-1.5 block w-full rounded-lg border-gray-300 text-sm shadow-sm focus:border-emerald-500 focus:ring-emerald-500"
+                                >
+                                    <option value="">All Items</option>
+                                    @foreach ($offerOptions as $offerValue => $offerLabel)
+                                        <option value="{{ $offerValue }}" @selected($filters['offer'] === $offerValue)>
+                                            {{ $offerLabel }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+
                             <div class="flex flex-col gap-2 pt-2">
                                 <button
                                     type="submit"
@@ -232,7 +258,7 @@
                                 <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-800">
                                     &ldquo;{{ $filters['q'] }}&rdquo;
                                     <a
-                                        href="{{ route('catalog.index', array_filter(['category' => $filters['category'], 'brand' => $filters['brand'], 'min_price' => $filters['min_price'], 'max_price' => $filters['max_price'], 'sort' => $filters['sort'] !== 'newest' ? $filters['sort'] : null], fn ($v) => $v !== null && $v !== '')) }}"
+                                        href="{{ route('catalog.index', array_filter(['category' => $filters['category'], 'brand' => $filters['brand'], 'min_price' => $filters['min_price'], 'max_price' => $filters['max_price'], 'offer' => $filters['offer'], 'sort' => $filters['sort'] !== 'newest' ? $filters['sort'] : null], fn ($v) => $v !== null && $v !== '')) }}"
                                         class="font-bold text-emerald-700 hover:text-emerald-900"
                                         title="Clear search"
                                     >
@@ -258,6 +284,9 @@
                             @endif
                             @if ($filters['max_price'] !== null)
                                 <input type="hidden" name="max_price" value="{{ $filters['max_price'] }}" />
+                            @endif
+                            @if ($filters['offer'] !== null)
+                                <input type="hidden" name="offer" value="{{ $filters['offer'] }}" />
                             @endif
 
                             <label for="sort-select" class="text-xs font-medium text-gray-500 whitespace-nowrap">Sort by</label>
