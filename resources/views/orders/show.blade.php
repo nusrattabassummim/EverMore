@@ -33,7 +33,7 @@
                     <dl class="mt-6 space-y-3 border-t border-gray-100 pt-4 text-sm">
                         <div class="flex items-center justify-between gap-4">
                             <dt class="text-gray-500">Seller</dt>
-                            <dd class="font-semibold text-gray-900">{{ $order->seller->name }}</dd>
+                            <dd><a href="{{ route('sellers.show', $order->seller) }}" class="font-semibold text-emerald-700 hover:text-emerald-800">{{ $order->seller->name }}</a></dd>
                         </div>
                         <div class="flex items-center justify-between gap-4">
                             <dt class="text-gray-500">{{ $order->isPending() ? 'Price to confirm' : 'Agreed price' }}</dt>

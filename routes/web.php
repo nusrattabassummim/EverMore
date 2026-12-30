@@ -14,6 +14,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\SellerListingController;
+use App\Http\Controllers\SellerProfileController;
 use App\Http\Controllers\TrackingController;
 use App\Http\Controllers\WatchlistController;
 use Illuminate\Support\Facades\Route;
@@ -29,6 +30,7 @@ Route::get('/dashboard', function () {
 
 Route::get('/listings/{listing}', [ListingController::class, 'show'])->name('listings.show');
 Route::get('/auctions/{auction}/status', [BidController::class, 'status'])->name('auctions.status');
+Route::get('/sellers/{user}', [SellerProfileController::class, 'show'])->name('sellers.show');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -77,6 +79,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::patch('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
     Route::patch('/notifications/{notification}', [NotificationController::class, 'open'])->name('notifications.open');
+
+    Route::get('/my-seller-profile', [SellerProfileController::class, 'edit'])->name('sellers.edit');
+    Route::put('/my-seller-profile', [SellerProfileController::class, 'update'])->name('sellers.update');
 
     Route::get('/my-watchlist', [WatchlistController::class, 'index'])->name('watchlist.index');
     Route::post('/listings/{listing}/watch', [WatchlistController::class, 'store'])->name('watchlist.store');

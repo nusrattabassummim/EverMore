@@ -121,7 +121,7 @@
                         <div class="mt-6 border-t border-gray-100 pt-4 text-sm text-gray-600">
                             <div class="flex items-center justify-between">
                                 <span class="text-gray-500">Seller</span>
-                                <span class="font-semibold text-gray-900">{{ $listing->seller->name }}</span>
+                                <a href="{{ route('sellers.show', $listing->seller) }}" class="font-semibold text-emerald-700 hover:text-emerald-800">{{ $listing->seller->name }}</a>
                             </div>
                             <div class="mt-2 flex items-center justify-between">
                                 <span class="text-gray-500">Posted</span>

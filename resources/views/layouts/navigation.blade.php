@@ -131,6 +131,10 @@
                                 {{ __('My Watchlist') }}
                             </x-dropdown-link>
 
+                            <x-dropdown-link :href="route('sellers.show', Auth::user())">
+                                {{ __('Seller Profile') }}
+                            </x-dropdown-link>
+
                             <x-dropdown-link :href="route('profile.edit')">
                                 {{ __('Profile') }}
                             </x-dropdown-link>
@@ -226,6 +230,9 @@
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('watchlist.index')" :active="request()->routeIs('watchlist.*')">
                     {{ __('My Watchlist') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('sellers.show', Auth::user())" :active="request()->routeIs('sellers.*')">
+                    {{ __('Seller Profile') }}
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('notifications.index')" :active="request()->routeIs('notifications.*')">
                     {{ __('Notifications') }} ({{ $unreadCount }})
