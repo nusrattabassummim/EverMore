@@ -163,13 +163,15 @@ class Listing extends Model
 
     /**
      * After an unsuccessful auction the item goes back to the seller, hidden and fixed-price.
-     * It stays hidden so the low starting bid never becomes a buy-now price by accident.
+     * The asking price from before the auction is restored, so the low starting bid never
+     * becomes a buy-now price by accident.
      */
-    public function returnToSeller(): void
+    public function returnToSeller(?string $askingPrice): void
     {
         $this->update([
             'status' => self::STATUS_INACTIVE,
             'sale_type' => self::SALE_FIXED,
+            'price' => $askingPrice ?? $this->price,
         ]);
     }
 
