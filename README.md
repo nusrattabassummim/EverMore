@@ -59,6 +59,11 @@ Run `php artisan test`.
 - F11–F15 (availability status, courier requests, tracking, notifications, bulk listing): implemented.
 - F16–F20 (free and low-cost listings, watchlist, seller profiles, feedback, reporting and moderation): implemented.
 
+### Demo data
+
+`php artisan db:seed --class=DemoSeeder` adds sample products, an auction, orders and a report for local demonstrations.
+Accounts: `seller@demo.test`, `buyer@demo.test`, `buyer2@demo.test` and `moderator@demo.test`, all with the password `password`.
+
 ### Moderators
 
 Moderators review reported listings at `/moderation`. Give an existing account this role with:
